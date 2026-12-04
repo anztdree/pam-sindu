@@ -1,6 +1,6 @@
 -- Backup Database BPSPAMS Tirta Makmur - SINDUHARJO 08/04 & 09/04
 -- Berisi data SEMUA RT (RT 08 + RT 09) — 1 file, 2 tabel.
--- Dibuat: 2/12/2026, 00.46.24
+-- Dibuat: 4/12/2026, 18.21.38
 -- Total baris: 394
 -- Pemakaian: file ini untuk diupload ke Website lewat Menu Import .sql
 -- ke Database (periode yang sama DIGANTI, periode lain tetap aman).
@@ -385,7 +385,7 @@ INSERT INTO `transaksi_pelanggan_rt09` (`periode`, `nama`, `meter_awal`, `meter_
 ('November 2026', 'HARJONO/ SENTOT', 695, 701, 0, 2000, 0, 'Belum Bayar'),
 ('November 2026', 'JIMAN / AYU', 442, 447, 14500, 2000, 0, 'Sudah Bayar'),
 ('November 2026', 'LUSIA WARTI', 1935, 1935, 6000, 2000, -4000, 'Sudah Bayar'),
-('November 2026', 'MARTINI', 178, 199, 0, 2000, 0, 'Belum Bayar'),
+('November 2026', 'MARTINI', 178, 199, 54500, 2000, 0, 'Sudah Bayar'),
 ('November 2026', 'MULYONO', 147, 151, 12000, 2000, 0, 'Sudah Bayar'),
 ('November 2026', 'NGATIMIN', 227, 232, 14500, 2000, 0, 'Sudah Bayar'),
 ('November 2026', 'PARIYATUN', 1, 1, 2000, 2000, 0, 'Sudah Bayar'),
