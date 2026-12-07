@@ -1,0 +1,21 @@
+// Konfigurasi deploy PAM SINDU ke Cloudflare (Workers + Assets + D1)
+// Deploy: npx wrangler deploy  (butuh CLOUDFLARE_API_TOKEN + CLOUDFLARE_ACCOUNT_ID)
+{
+  "name": "pam-sindu",
+  "main": "worker.js",
+  "compatibility_date": "2026-11-15",
+  "workers_dev": true,
+  // Folder publik: semua berkas di sini dilayani sebagai situs statis
+  "assets": {
+    "directory": "./public"
+  },
+  // Database D1 (SQLite Cloudflare). database_id diisi setelah
+  // `wrangler d1 create pam-sindu-db`.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "pam-sindu-db",
+      "database_id": "ISI_ID_SETALAH_DIBUAT"
+    }
+  ]
+}

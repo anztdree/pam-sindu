@@ -1,0 +1,2091 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0369a1">
+    <title>BPSPAMS TIRTA MAKMUR - SINDUHARJO 08 / 04</title>
+
+    <style>
+        :root {
+            --biru-tua: #0c4a6e;
+            --biru: #0369a1;
+            --biru-terang: #0284c7;
+            --cyan: #0891b2;
+            --cyan-muda: #e0f2fe;
+            --hijau: #059669;
+            --hijau-muda: #d1fae5;
+            --merah: #dc2626;
+            --merah-muda: #fee2e2;
+            --amber: #d97706;
+            --amber-muda: #fef3c7;
+            --ungu: #4f46e5;
+            --teks: #0f172a;
+            --teks-samar: #64748b;
+            --garis: #e2e8f0;
+            --bg-kartu: #ffffff;
+            --bayang-kartu: 0 1px 2px rgba(2,32,71,.06), 0 8px 24px -12px rgba(2,32,71,.12);
+            --radius: 16px;
+        }
+
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+        html { -webkit-text-size-adjust: 100%; }
+        body {
+            margin: 0;
+            padding: 12px 12px calc(16px + env(safe-area-inset-bottom, 0px));
+            background: linear-gradient(180deg, #e6f1fa 0%, #f1f5f9 260px, #f1f5f9 100%);
+            color: var(--teks);
+        }
+        .container { max-width: 640px; margin: auto; }
+
+        /* ===== HEADER ===== */
+        .header-app {
+            position: relative; overflow: hidden;
+            background: linear-gradient(150deg, var(--biru-tua) 0%, var(--biru) 55%, var(--cyan) 115%);
+            color: #fff; border-radius: 20px; padding: 18px 16px 40px;
+            box-shadow: 0 14px 30px -14px rgba(3,105,161,.6);
+            margin-bottom: 14px;
+        }
+        .header-baris { display: flex; align-items: center; gap: 12px; position: relative; z-index: 30; }
+        .logo-app {
+            width: 46px; height: 46px; flex: 0 0 46px; border-radius: 14px;
+            background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.28);
+            display: flex; align-items: center; justify-content: center;
+        }
+        .header-teks { min-width: 0; }
+        .header-teks h2 { margin: 0; font-size: 1.12rem; font-weight: 800; letter-spacing: .3px; }
+        .header-teks p { margin: 3px 0 0; font-size: .78rem; opacity: .88; }
+        .header-status { margin-top: 13px; display: flex; position: relative; z-index: 2; }
+        .status-pill {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: rgba(255,255,255,.96); color: var(--teks);
+            border-radius: 999px; padding: 6px 14px; font-size: .78rem; font-weight: 800;
+            box-shadow: 0 3px 10px rgba(2,32,71,.28);
+        }
+        .status-pill .lbl { color: var(--teks-samar); font-weight: 700; }
+        /* indikator status: LED denyut + spinner (pengganti emoji) */
+        .st-led {
+            width: 8px; height: 8px; border-radius: 50%; display: inline-block;
+            margin-right: 3px; vertical-align: 0;
+            animation: denyutLed 1.8s ease-out infinite;
+        }
+        @keyframes denyutLed {
+            0% { box-shadow: 0 0 0 0 rgba(2,32,71,.28); }
+            70% { box-shadow: 0 0 0 7px rgba(2,32,71,0); }
+            100% { box-shadow: 0 0 0 0 rgba(2,32,71,0); }
+        }
+        .st-spinner {
+            width: 11px; height: 11px; border-radius: 50%; display: inline-block;
+            margin-right: 3px; vertical-align: -1px;
+            border: 2px solid rgba(2,32,71,.14); border-top-color: currentColor;
+            animation: putarStatus .8s linear infinite;
+        }
+        @keyframes putarStatus { to { transform: rotate(360deg); } }
+        .ombak { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: 30px; display: block; z-index: 1; }
+        .btn-impor {
+            margin-left: auto; flex: 0 0 auto;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+            min-width: 58px; min-height: 46px;
+            background: rgba(255,255,255,.95); color: var(--biru-tua);
+            border: 1px solid rgba(255,255,255,.65); border-radius: 13px;
+            padding: 6px 10px; cursor: pointer; font-family: inherit; line-height: 1.15;
+            box-shadow: 0 4px 12px rgba(2,32,71,.22);
+            transition: transform .12s ease, background .12s ease;
+        }
+        .btn-impor:active { transform: scale(.95); }
+        .btn-impor .ik { display: flex; align-items: center; line-height: 1; }
+        .btn-impor b { font-size: .64rem; font-weight: 800; letter-spacing: .4px; }
+        .btn-impor.aktif { background: var(--cyan-muda); border-color: #bae6fd; }
+
+        /* Kotak kecil popup Import (muncul saat tombol diklik) */
+        .popup-impor {
+            position: fixed; z-index: 220; display: none;
+            width: min(320px, calc(100vw - 24px));
+            background: #fff; border: 1px solid rgba(226,232,240,.9);
+            border-radius: 14px; padding: 12px;
+            box-shadow: 0 18px 44px -12px rgba(2,32,71,.45);
+        }
+        .popup-impor.buka { display: block; animation: popImpor .18s ease; }
+        @keyframes popImpor { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+        .popup-kepala { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; }
+        .popup-kepala b { flex: 1; font-size: .8rem; color: var(--biru-tua); }
+        .popup-tutup {
+            background: #f1f5f9; border: none; color: var(--teks-samar);
+            width: 26px; height: 26px; border-radius: 999px; font-size: .78rem;
+            cursor: pointer; line-height: 1; flex: 0 0 26px;
+        }
+        .popup-tutup:hover { background: var(--merah-muda); color: var(--merah); }
+        .popup-impor .dropzone { padding: 13px 10px; font-size: .72rem; }
+
+        /* Menu & panel Setting (import + export laporan PDF) */
+        .set-item { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+            background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 11px;
+            padding: 10px 12px; margin-top: 8px; cursor: pointer;
+            transition: background .12s ease, transform .12s ease; }
+        .set-item:hover { background: #eff6ff; }
+        .set-item:active { transform: scale(.98); }
+        .set-ik { flex: 0 0 34px; height: 34px; display: flex; align-items: center; justify-content: center;
+            background: #e0f2fe; border-radius: 9px; }
+        .set-teks { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+        .set-teks b { font-size: .78rem; color: #0c4a6e; }
+        .set-teks small { font-size: .66rem; color: #64748b; }
+        .set-chevron { flex: 0 0 auto; color: #94a3b8; font-weight: 800; font-size: 1.05rem; }
+        .btn-kembali { background: none; border: none; color: #0369a1; font-weight: 800;
+            font-size: .72rem; padding: 0 0 6px; cursor: pointer; }
+        .btn-kembali:hover { text-decoration: underline; }
+
+        /* Gerbang password menu import */
+        .baris-kunci { display: flex; gap: 8px; }
+        .baris-kunci .field { flex: 1; min-width: 0; }
+        .baris-kunci .btn { flex: 0 0 auto; padding: 10px 16px; }
+
+        .ombak { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: 30px; display: block; z-index: 1; }
+
+        /* ===== KARTU UMUM ===== */
+        .card {
+            background: var(--bg-kartu); border: 1px solid rgba(226,232,240,.9);
+            border-radius: var(--radius); box-shadow: var(--bayang-kartu);
+            padding: 14px; margin-bottom: 12px;
+        }
+        .judul-kartu { font-weight: 800; font-size: .9rem; color: var(--biru-tua); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+
+        /* ===== PEMILIH RT (tab RT 08 / RT 09, sama dengan aplikasi Petugas) ===== */
+        .rt-switch { display: flex; gap: 8px; margin-bottom: 12px; }
+        .rt-btn {
+            flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+            min-height: 56px; padding: 11px 14px;
+            border-radius: 14px; border: 1.5px solid #d3ecfb;
+            background: #fff; color: var(--teks-samar);
+            font-family: inherit; font-size: 1.05rem; font-weight: 800; letter-spacing: .4px;
+            cursor: pointer; box-shadow: 0 1px 2px rgba(2,32,71,.06), 0 8px 24px -12px rgba(2,32,71,.12);
+            transition: transform .12s ease, background .15s ease, color .15s ease, border-color .15s ease, box-shadow .15s ease;
+        }
+        .rt-btn svg { width: 26px; height: 26px; flex: 0 0 26px; stroke-width: 2.4; }
+        .rt-btn:active { transform: scale(.97); }
+        .rt-btn.rt-aktif {
+            background: linear-gradient(135deg, var(--biru-tua), var(--biru));
+            color: #fff; border-color: transparent;
+            box-shadow: 0 8px 18px -8px rgba(3,105,161,.65);
+        }
+
+        /* ===== PERIODE ===== */
+        .periode-baris {
+            display: flex; align-items: stretch; gap: 10px;
+            background: linear-gradient(180deg, #f0f9ff, #e8f4fd);
+            border: 1px solid #d3ecfb; border-radius: 14px; padding: 10px;
+        }
+        .tombol-chevron {
+            flex: 0 0 46px; border-radius: 12px; border: 1px solid #cfe8f8;
+            background: #fff; color: var(--biru); font-size: 1.7rem; font-weight: 700; line-height: 1;
+            cursor: pointer; box-shadow: 0 1px 3px rgba(2,32,71,.1);
+            display: flex; align-items: center; justify-content: center;
+            transition: transform .12s ease, background .12s ease;
+        }
+        .tombol-chevron:active { transform: scale(.94); background: var(--cyan-muda); }
+        .tombol-chevron:disabled { opacity: .3; cursor: default; transform: none; background: #fff; }
+        .periode-tengah { flex: 1; text-align: center; display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+        .periode-label { font-size: .66rem; font-weight: 800; letter-spacing: 1.6px; text-transform: uppercase; color: var(--teks-samar); }
+        .periode-nilai { font-size: 1.32rem; font-weight: 800; color: var(--biru-tua); line-height: 1.3; }
+        .chips-periode { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 10px; }
+        .chip-periode {
+            display: inline-flex; align-items: center; cursor: pointer; padding: 4px 11px;
+            border-radius: 999px; font-size: .68rem; font-weight: 800; white-space: nowrap;
+            background: var(--cyan-muda); color: var(--biru-tua); border: 1px solid #bae6fd;
+            font-family: inherit; transition: transform .12s ease;
+        }
+        .chip-periode:active { transform: scale(.94); }
+        .chip-periode.aktif { background: var(--biru); color: #fff; border-color: var(--biru); box-shadow: 0 2px 8px -3px rgba(3,105,161,.5); }
+
+        /* ===== TOMBOL ===== */
+        .btn {
+            border: none; border-radius: 12px; padding: 11px 14px;
+            font-size: .85rem; font-weight: 800; cursor: pointer; color: #fff;
+            transition: transform .12s ease, filter .12s ease;
+            box-shadow: 0 3px 10px -3px rgba(2,32,71,.3);
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            min-height: 44px; line-height: 1.2;
+        }
+        .btn:active { transform: scale(.97); }
+        .btn:disabled { opacity: .6; cursor: wait; }
+        .btn-blok { width: 100%; }
+        .btn-primer { background: linear-gradient(135deg, var(--biru), var(--biru-terang)); }
+        .btn-ungu { background: linear-gradient(135deg, #4338ca, #4f46e5); }
+        .btn-merah { background: linear-gradient(135deg, #b91c1c, #dc2626); }
+        .btn-abu { background: #64748b; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+        /* ===== KPI & PROGRES ===== */
+        .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+        .kpi-penuh { grid-column: 1 / -1; }
+        .kpi {
+            background: #fff; border: 1px solid rgba(226,232,240,.9); border-radius: 14px;
+            box-shadow: var(--bayang-kartu); padding: 12px; display: flex; align-items: center; gap: 10px;
+            transition: transform .15s ease, box-shadow .15s ease;
+        }
+        .kpi:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(15,23,42,.10); }
+        .kpi-ikon { width: 38px; height: 38px; flex: 0 0 38px; border-radius: 12px; display: flex; align-items: center; justify-content: center; }
+        .kpi-ikon svg { width: 20px; height: 20px; display: block; }
+        .kpi-biru { background: #dbeafe; color: #2563eb; }
+        .kpi-hijau { background: #d1fae5; color: #059669; }
+        .kpi-cyan { background: #cffafe; color: #0e7490; }
+        .kpi-amber { background: #fef3c7; color: #b45309; }
+        .kpi-isi { min-width: 0; }
+        .kpi-isi span { display: block; font-size: .66rem; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; color: var(--teks-samar); }
+        .kpi-isi b { display: block; font-size: 1rem; font-weight: 800; color: var(--teks); font-variant-numeric: tabular-nums; line-height: 1.25; }
+        .kpi-penuh .kpi-isi b { font-size: 1.15rem; }
+        .kpi-cap { display: block; font-size: .6rem; font-weight: 600; font-style: normal; color: var(--teks-samar); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .teks-hijau { color: var(--hijau) !important; }
+        .teks-cyan { color: var(--cyan) !important; }
+
+        .progres-bungkus {
+            background: #fff; border: 1px solid rgba(226,232,240,.9); border-radius: 14px;
+            box-shadow: var(--bayang-kartu); padding: 12px 14px; margin-bottom: 12px;
+        }
+        .progres-label { display: flex; justify-content: space-between; align-items: baseline; font-size: .73rem; font-weight: 800; color: var(--teks-samar); margin-bottom: 7px; }
+        .progres-label b { color: var(--hijau); font-size: .8rem; }
+        .progres { height: 9px; border-radius: 999px; background: #e2e8f0; overflow: hidden; box-shadow: inset 0 1px 2px rgba(2,32,71,.1); }
+        .progres-isi { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #34d399, #059669); transition: width .5s ease; }
+
+        /* ===== INPUT & CARI ===== */
+        input.field, select.field {
+            width: 100%; padding: 11px 13px; border: 1.5px solid var(--garis); border-radius: 12px;
+            font-size: .9rem; outline: none; background: #fff; color: var(--teks);
+            transition: border-color .15s ease, box-shadow .15s ease; min-height: 44px;
+        }
+        input.field:focus, select.field:focus { border-color: var(--biru-terang); box-shadow: 0 0 0 3px rgba(2,132,199,.14); }
+        .kotak-cari { position: relative; }
+        .ikon-cari {
+            position: absolute; left: 6px; top: 50%; transform: translateY(-50%);
+            width: 32px; height: 32px; border-radius: 10px; background: var(--cyan-muda);
+            display: flex; align-items: center; justify-content: center;
+            color: var(--biru-tua); pointer-events: none;
+        }
+        .kotak-cari input.field { padding-left: 48px; border-radius: 999px; }
+        /* wadah ikon pastel (senada ikon menu Setting) */
+        .wadah-ikon {
+            flex: 0 0 30px; height: 30px; border-radius: 10px; background: var(--cyan-muda);
+            display: inline-flex; align-items: center; justify-content: center; color: var(--biru-tua);
+        }
+        .wadah-ikon.hijau { background: var(--hijau-muda); color: #047857; }
+
+        /* ===== DAFTAR PELANGGAN (REFERENSI B — nama & tagihan besar, tanpa label kapital kecil) ===== */
+        .daftar-pelanggan { display: flex; flex-direction: column; gap: 10px; }
+        .pel-kartu {
+            background: #fff; border: 1.5px solid var(--garis); border-radius: 14px; padding: 12px 14px;
+            transition: box-shadow .15s ease, transform .15s ease;
+        }
+        .pel-kartu:hover { box-shadow: 0 8px 20px -10px rgba(2,32,71,.25); }
+        .pel-atas { display: flex; align-items: center; gap: 10px; min-width: 0; }
+        .pel-nama {
+            flex: 1 1 auto; min-width: 0; font-weight: 800; font-size: 1.05rem; color: var(--teks); letter-spacing: .2px;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .pel-info {
+            display: block; margin-top: 4px; text-align: left;
+            padding-left: 40px; /* sejajar kolom nama — tidak menempel ke zona badge */
+            font-size: .95rem; font-weight: 600; color: #64748b;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .pel-info b { color: var(--teks); font-weight: 800; font-variant-numeric: tabular-nums; }
+        /* panah meter vektor tipis (pengganti karakter ➔) */
+        .panah-meter { width: 14px; height: 14px; vertical-align: -2px; color: #94a3b8; margin: 0 1px; }
+        .nota-baris .panah-meter { width: 12px; height: 12px; vertical-align: -2px; }
+        .pel-mini {
+            display: inline-flex; align-items: center; flex: 0 0 auto; padding: 6px 14px;
+            border-radius: 999px; font-size: .9rem; font-weight: 800; white-space: nowrap;
+        }
+        /* Badge LUNAS — frosted glass (kaca buram) + karakter stempel miring (diperbesar) */
+        .pel-mini-lunas {
+            position: relative;
+            padding: 8px 15px 8px 18px;
+            border-radius: 10px;
+            font-size: 1rem; letter-spacing: .5px;
+            color: #047857;
+            background: rgba(209,250,229,.62);
+            backdrop-filter: blur(9px) saturate(1.15);
+            -webkit-backdrop-filter: blur(9px) saturate(1.15);
+            border: 1.5px solid rgba(5,150,105,.4);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.7), inset 0 0 0 1px rgba(255,255,255,.35), 0 3px 9px rgba(5,150,105,.16);
+            transform: rotate(-2.5deg);
+        }
+        .pel-mini-lunas > span { position: relative; z-index: 1; white-space: nowrap; }
+        /* centang watermark natural (pilihan user: R3) — di belakang kata, geser kanan sedikit */
+        .pel-mini-lunas .wm {
+            position: absolute; z-index: 0; right: 0; top: 50%;
+            width: 38px; height: 38px;
+            transform: translateY(-52%) rotate(-10deg);
+            opacity: .45; color: #059669;
+        }
+        .pel-bawah {
+            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            margin-top: 9px; padding-top: 9px; border-top: 2px solid #eef2f7;
+        }
+        .pel-tagihan { min-width: 0; }
+        .pel-tagihan-label { display: block; font-size: .72rem; font-weight: 700; color: #64748b; margin-bottom: 1px; }
+        .pel-tagihan b {
+            display: block; font-size: 1.15rem; font-weight: 900; line-height: 1.2;
+            color: var(--biru); font-variant-numeric: tabular-nums; white-space: nowrap;
+        }
+        .pel-tagihan b.pel-tagihan-kosong { font-size: 1rem; color: var(--teks-samar); font-weight: 700; }
+        /* Sisa utang pelanggan "Sudah Bayar" yang cash-nya kurang (sama dengan aplikasi Petugas) */
+        .pel-utang-mini {
+            display: block; margin-top: 2px; font-size: .72rem; font-weight: 800;
+            color: var(--merah); font-variant-numeric: tabular-nums;
+        }
+        .pel-nomor {
+            display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
+            min-width: 28px; height: 26px; padding: 0 6px; border-radius: 8px; margin-top: 1px;
+            background: var(--cyan-muda); color: var(--biru-tua); border: 1px solid #bae6fd;
+            font-size: .78rem; font-weight: 800; font-variant-numeric: tabular-nums;
+        }
+        /* Tombol LIHAT — satu-satunya cara membuka rincian pelanggan */
+        .btn-lihat {
+            flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px;
+            border: none; cursor: pointer; font-family: inherit;
+            background: var(--biru); color: #fff; border-radius: 999px;
+            padding: 7px 14px; font-size: .78rem; font-weight: 800; letter-spacing: .3px;
+            box-shadow: 0 2px 6px -2px rgba(3,105,161,.5);
+            transition: transform .12s ease, background .12s ease;
+        }
+        .btn-lihat:active { transform: scale(.94); background: var(--biru-tua); }
+        .btn-lihat:disabled { opacity: .4; cursor: not-allowed; transform: none; box-shadow: none; }
+        /* ---------- NOTA PEMBAYARAN (modal LIHAT) ---------- */
+        .nota { border: 2.5px solid #1e40af; border-radius: 10px; overflow: hidden; background: #fff; }
+        .nota-atas { background: #1e40af; color: #fff; text-align: center; padding: 10px 12px; }
+        .nota-judul { font-weight: 900; font-size: .93rem; letter-spacing: .4px; }
+        .nota-sub { font-size: .7rem; opacity: .92; margin-top: 2px; }
+        .nota-badan { padding: 12px 14px; }
+        .nota-identitas { display: flex; flex-direction: column; gap: 3px; font-size: .85rem; margin-bottom: 10px; }
+        .nota-identitas b { font-weight: 800; }
+        .nota-banner { border-radius: 9px; text-align: center; padding: 10px 12px; margin-bottom: 10px; }
+        .nota-banner-merah { background: #fef2f2; border: 1.5px solid #fecaca; color: #b91c1c; }
+        .nota-banner-hijau { background: #f0fdf4; border: 1.5px solid #bbf7d0; color: #047857; }
+        .nota-banner .banner-utama { font-size: .8rem; font-weight: 800; letter-spacing: .3px; text-transform: uppercase; display: flex; align-items: center; justify-content: center; gap: 5px; }
+        .nota-banner .banner-angka { font-size: 1.5rem; font-weight: 900; line-height: 1.25; font-variant-numeric: tabular-nums; }
+        .nota-banner .banner-sub { font-size: .74rem; font-weight: 700; opacity: .9; margin-top: 2px; }
+        .nota-bulan { padding: 8px 10px; border: 1px dashed #cbd5e1; border-radius: 9px; margin-bottom: 8px; background: #fbfdff; }
+        .nota-bulan-dibawa { background: #f8fafc; opacity: .85; }
+        .nota-bulan-dibawa .nota-bulan-judul { color: #64748b; }
+        .nota-blok-tunggakan { border: 1px dashed #fca5a5; border-radius: 9px; padding: 8px 10px; margin: 8px 0; background: #fff7f7; }
+        .nota-blok-judul { font-weight: 900; font-size: .8rem; color: #b91c1c; margin-bottom: 6px; letter-spacing: .2px; }
+        .nota-bulan-judul { font-weight: 900; font-size: .82rem; color: #b91c1c; letter-spacing: .2px; }
+        .nota-baris { display: flex; justify-content: space-between; gap: 10px; font-size: .84rem; padding: 2px 0 0 12px; }
+        .nota-baris b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .nota-jumlah { border-top: 1px dashed #cbd5e1; margin-top: 4px; padding-top: 4px; font-weight: 800; }
+        .nota-total { display: flex; justify-content: space-between; align-items: center; border-top: 2px solid #1e40af; margin-top: 10px; padding-top: 8px; color: #1e40af; font-weight: 900; font-size: .93rem; }
+        .nota-total b { font-size: 1.06rem; font-variant-numeric: tabular-nums; }
+        .nota-bayar { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 8px 10px; font-size: .82rem; display: flex; justify-content: space-between; gap: 10px; align-items: center; margin-top: 10px; }
+        .nota-bayar b { font-variant-numeric: tabular-nums; }
+        .nota-petugas { text-align: center; font-size: .76rem; color: #334155; margin-top: 10px; }
+        .nota-petugas b { font-size: .88rem; letter-spacing: .5px; color: #0f172a; white-space: nowrap; }
+        /* stempel status di nota (kayak cap karet di kuitansi) */
+        .nota-stempel-baris { text-align: right; margin: 0 0 8px; }
+        .nota-stempel {
+            display: inline-block; padding: 6px 16px;
+            border: 3px solid currentColor; border-radius: 10px;
+            font-weight: 900; font-size: 1rem; letter-spacing: 3px; text-transform: uppercase;
+            transform: rotate(-8deg);
+            box-shadow: inset 0 0 0 2px rgba(255,255,255,.9), inset 0 0 0 3.5px currentColor;
+            opacity: .95;
+        }
+        .nota-stempel-lunas { color: #16a34a; background: #f0fdf4; }
+        .nota-stempel-belum { color: #dc2626; background: #fef2f2; }
+        @media (max-width: 560px) {
+            .nota-bayar { flex-direction: column; gap: 4px; text-align: center; }
+        }
+        .kosong-cari { text-align: center; color: var(--teks-samar); font-size: .85rem; padding: 18px 0 6px; }
+
+        /* ===== PANEL COLLAPSIBLE ===== */
+        .panel { border: 1.5px dashed #cbd5e1; border-radius: 12px; margin-top: 10px; background: #fbfdff; }
+        .panel-summary {
+            list-style: none; cursor: pointer; padding: 11px 12px; font-weight: 800; font-size: .8rem;
+            color: var(--biru-tua); display: flex; align-items: center; gap: 8px; user-select: none;
+        }
+        .panel-summary::-webkit-details-marker { display: none; }
+        .panel-chevron { display: inline-flex; transition: transform .2s ease; font-size: .68rem; color: var(--teks-samar); }
+        details[open] > .panel-summary .panel-chevron { transform: rotate(90deg); }
+        .panel-isi { padding: 2px 12px 12px; }
+        .mj-sub { margin-left: auto; font-size: .66rem; font-weight: 700; color: var(--teks-samar); letter-spacing: .2px; }
+        .catatan { font-size: .74rem; color: var(--teks-samar); line-height: 1.55; margin: 8px 0; }
+        .info-inline { font-size: .74rem; color: #334155; line-height: 1.55; margin-top: 8px; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 10px; padding: 8px 10px; }
+        .info-inline:empty { display: none; }
+        .dropzone {
+            border: 1.5px dashed #cbd5e1; border-radius: 12px; background: #fbfdff;
+            padding: 16px 12px; text-align: center; font-size: .78rem; font-weight: 700; color: var(--teks-samar);
+            transition: border-color .15s ease, background .15s ease; margin-bottom: 8px;
+        }
+        .dropzone.dragover { border-color: var(--biru-terang); background: var(--cyan-muda); color: var(--biru-tua); }
+        .dropzone svg { vertical-align: -3px; margin-right: 2px; }
+        .kosong-cari svg { vertical-align: -3px; margin-right: 3px; color: #94a3b8; }
+
+        /* ===== MODAL ===== */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(8,47,73,.55); z-index: 100; overflow-y: auto; backdrop-filter: blur(3px); }
+        .modal-content-wrapper { padding: 16px; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; }
+        .form-box {
+            background: #fff; border-radius: 18px; width: 100%; max-width: 430px; overflow: hidden;
+            box-shadow: 0 24px 60px -12px rgba(2,32,71,.45); animation: naikModal .25s ease; margin: auto;
+        }
+        @keyframes naikModal { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+        .modal-kepala {
+            background: linear-gradient(135deg, var(--biru-tua), var(--biru-terang));
+            color: #fff; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between;
+        }
+        .modal-kepala h3 { margin: 0; font-size: 1rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+        .tombol-tutup {
+            background: rgba(255,255,255,.2); border: none; color: #fff; width: 30px; height: 30px;
+            border-radius: 999px; font-size: .85rem; cursor: pointer; line-height: 1; flex: 0 0 30px;
+        }
+        .modal-isi { padding: 14px 16px 16px; }
+        .form-group { margin-bottom: 10px; }
+        .form-group label { display: block; font-size: .72rem; font-weight: 800; margin-bottom: 5px; color: var(--biru-tua); text-transform: uppercase; letter-spacing: .5px; }
+        input.form-input {
+            width: 100%; padding: 11px 12px; border: 1.5px solid var(--garis); border-radius: 11px;
+            font-size: .92rem; outline: none; transition: border-color .15s ease, box-shadow .15s ease;
+            font-variant-numeric: tabular-nums; min-height: 44px;
+        }
+        input.form-input:focus { border-color: var(--biru-terang); box-shadow: 0 0 0 3px rgba(2,132,199,.14); }
+        input.form-input[readonly] { background: #f1f5f9; font-weight: 800; color: var(--biru-tua); }
+        .ringkasan {
+            background: linear-gradient(180deg, #f0f9ff, #f8fcff); border: 1px solid #d3ecfb;
+            padding: 11px 13px; border-radius: 12px; margin: 12px 0; font-size: .82rem; line-height: 1.65;
+        }
+        .baris-ringkas { display: flex; justify-content: space-between; gap: 8px; }
+        .pemisah-ringkas { border: 0; border-top: 1px dashed #bae6fd; margin: 7px 0; }
+        .total-baris { font-size: .95rem; color: var(--biru-tua); font-weight: 800; }
+        .baris-tombol { display: flex; gap: 6px; margin-bottom: 8px; }
+        .baris-tombol .btn { flex: 1; font-size: .78rem; padding: 10px 6px; }
+
+        /* ===== MODAL KONFIRMASI (untuk Import .sql ke Database) ===== */
+        .konfirmasi-ikon { display: flex; align-items: center; justify-content: center;
+            width: 56px; height: 56px; border-radius: 999px; margin: 0 auto 8px; }
+        .konfirmasi-ikon svg { width: 28px; height: 28px; color: #fff; stroke-width: 2.4; }
+        .ikon-kirim { background: linear-gradient(135deg, var(--biru), var(--biru-terang)); box-shadow: 0 8px 22px -8px rgba(3,105,161,.6); }
+        .konfirmasi-judul { text-align: center; font-size: 1.05rem; font-weight: 800; color: var(--biru-tua); margin: 0 0 6px; }
+        .konfirmasi-sub { text-align: center; font-size: .76rem; color: var(--teks-samar); margin: 0 0 12px; line-height: 1.5; }
+        .konfirmasi-konten { background: #f8fafc; border: 1px solid var(--garis); border-radius: 12px;
+            padding: 12px 14px; font-size: .82rem; color: var(--teks); line-height: 1.6; margin-bottom: 12px; }
+        .konfirmasi-konten b { color: var(--biru-tua); }
+        .konfirmasi-konten .baris-detail { display: flex; justify-content: space-between; gap: 10px;
+            padding: 4px 0; border-bottom: 1px dashed #e2e8f0; }
+        .konfirmasi-konten .baris-detail:last-child { border-bottom: 0; }
+        .konfirmasi-konten .baris-detail .k { color: var(--teks-samar); font-size: .74rem; font-weight: 700; }
+        .konfirmasi-konten .baris-detail .v { font-weight: 800; color: var(--teks); text-align: right; }
+        .konfirmasi-peringatan { background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c;
+            border-radius: 10px; padding: 8px 11px; font-size: .74rem; line-height: 1.55; margin-bottom: 12px; display: flex; gap: 8px; align-items: flex-start; }
+        .konfirmasi-peringatan svg { color: #dc2626; flex: 0 0 16px; width: 16px; height: 16px; margin-top: 1px; }
+        .baris-tombol .btn-hijau-konfirmasi {
+            background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,0) 55%),
+                        linear-gradient(135deg, #047857, #059669);
+            box-shadow: 0 6px 16px -8px rgba(4,120,87,.55);
+        }
+
+        /* ===== TOAST ===== */
+        .toast-wrap {
+            position: fixed; left: 0; right: 0; bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+            display: flex; flex-direction: column; align-items: center; gap: 8px; z-index: 300;
+            pointer-events: none; padding: 0 16px;
+        }
+        .toast {
+            background: #fff; border-radius: 12px; padding: 10px 16px; font-size: .82rem; font-weight: 700;
+            color: var(--teks); box-shadow: 0 10px 30px -8px rgba(2,32,71,.38);
+            border-left: 4px solid var(--hijau); opacity: 0; transform: translateY(14px);
+            transition: opacity .28s ease, transform .28s ease; max-width: 100%;
+        }
+        .toast.muncul { opacity: 1; transform: none; }
+        .toast-gagal { border-left-color: var(--merah); }
+        .toast-info { border-left-color: var(--biru-terang); }
+
+        .kaki-app { text-align: center; font-size: .72rem; color: #94a3b8; line-height: 1.7; padding: 8px 0 2px; }
+
+        button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--biru-terang); outline-offset: 2px; }
+        @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- HEADER -->
+    <div class="header-app">
+        <div class="header-baris">
+            <div class="logo-app" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="26" height="26" fill="none">
+                    <path d="M12 2.8c3.3 4.1 6.2 7.4 6.2 10.7a6.2 6.2 0 1 1-12.4 0C5.8 10.2 8.7 6.9 12 2.8z" fill="#ffffff"/>
+                    <path d="M9.1 13.6a2.9 2.9 0 0 0 2 4.3" stroke="#0369a1" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <div class="header-teks">
+                <h2>BPSPAMS TIRTA MAKMUR</h2>
+                <p>&bull; <span id="headerRT">Sinduharjo 08 / 04</span> &bull; </p>
+            </div>
+            <button class="btn-impor" id="btnImpor" onclick="togglePopupImpor(event)" aria-expanded="false" title="Setting — Import data & Export Laporan PDF">
+                <span class="ik" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#0c4a6e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3.2"/>
+                        <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h0a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55h0a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v0a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"/>
+                    </svg>
+                </span>
+                <b>SETTING</b>
+            </button>
+            <div class="popup-impor" id="popupImpor" role="dialog" aria-label="Setting">
+                <div class="popup-kepala">
+                    <b style="display:inline-flex; align-items:center; gap:6px;">
+                        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#0c4a6e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="3.2"/>
+                            <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h0a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55h0a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v0a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"/>
+                        </svg>
+                        Setting
+                    </b>
+                    <button class="popup-tutup" onclick="tutupPopupImpor()" aria-label="Tutup"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+                </div>
+
+                <!-- GERBANG PASSWORD (muncul duluan saat klik SETTING) -->
+                <div id="gerbangKunci" style="display:none;">
+                    <p class="catatan" style="margin:4px 0 8px;">Menu khusus pengelola. Masukkan password untuk membuka Setting.</p>
+                    <div class="baris-kunci">
+                        <input type="password" id="passImpor" class="field" placeholder="Password..." autocomplete="off">
+                        <button class="btn btn-primer" onclick="cobaBukaImpor()">Buka</button>
+                    </div>
+                </div>
+
+                <!-- DAFTAR MENU SETTING (muncul setelah password benar) -->
+                <div id="menuSetting" style="display:none;">
+                    <button class="set-item" onclick="bukaPanelImpor()">
+                        <span class="set-ik" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#0c4a6e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <ellipse cx="12" cy="5.5" rx="8" ry="3"/>
+                                <path d="M4 5.5v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6"/>
+                                <path d="M4 11.5v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6"/>
+                                <path d="M12 16.5v-7"/>
+                                <path d="m9.3 11.5 2.7-2.7 2.7 2.7"/>
+                            </svg>
+                        </span>
+                        <span class="set-teks"><b>Import .sql ke Database</b><small>Ambil data dari aplikasi Petugas</small></span>
+                        <span class="set-chevron">&rsaquo;</span>
+                    </button>
+                    <button class="set-item" onclick="bukaPanelLaporan()">
+                        <span class="set-ik" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#0c4a6e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                <polyline points="14 2 14 8 20 8"/>
+                                <line x1="16" y1="13" x2="8" y2="13"/>
+                                <line x1="16" y1="17" x2="8" y2="17"/>
+                            </svg>
+                        </span>
+                        <span class="set-teks"><b>Export Laporan PDF</b><small>Laporan bulan ini • gaya buku catatan</small></span>
+                        <span class="set-chevron">&rsaquo;</span>
+                    </button>
+                </div>
+
+                <!-- PANEL IMPORT (password sudah lewat gerbang depan) -->
+                <div id="panelImpor" style="display:none;">
+                    <button class="btn-kembali" onclick="kembaliMenuSetting()">&lsaquo; Menu Setting</button>
+                    <div id="isiImpor">
+                        <p class="catatan" style="margin:4px 0 8px;">Ambil file dari aplikasi utama (<b>Export .sql</b>). Periode di file mengganti periode yang sama di database — periode lain tetap aman.</p>
+                        <div class="dropzone" id="dropZone"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg> Seret &amp; letakkan file .sql di sini</div>
+                        <button class="btn btn-ungu btn-blok" onclick="document.getElementById('fileSql').click()"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg> Pilih File .sql</button>
+                        <input type="file" id="fileSql" accept=".sql,.txt" style="display:none;">
+                        <div id="infoMuat" class="info-inline"></div>
+                        <button class="btn btn-merah btn-blok" style="margin-top:8px;" onclick="kosongkanDataDatabase()"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg> Kosongkan Data</button>
+                    </div>
+                </div>
+
+                <!-- PANEL LAPORAN PDF -->
+                <div id="panelLaporan" style="display:none;">
+                    <button class="btn-kembali" onclick="kembaliMenuSetting()">&lsaquo; Menu Setting</button>
+                    <p class="catatan" style="margin:4px 0 8px;">Laporan PDF untuk <b>bulan ini saja</b>: <b id="lblPeriodeLaporan">—</b>. Isi seperti buku catatan: nomor, nama pelanggan, meteran awal–akhir, pemakaian air, dan iuran air. <b>Beban tidak dicantumkan</b> — yang hanya bayar beban ditulis kosong; yang belum bayar (meteran berjalan) diblok kuning <b>tanpa angka rupiah</b>.</p>
+                    <div style="display:flex; gap:6px;">
+                        <button class="btn btn-primer" style="flex:1;" onclick="exportLaporanPDF('08')"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg> Cetak RT 08</button>
+                        <button class="btn btn-primer" style="flex:1;" onclick="exportLaporanPDF('09')"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg> Cetak RT 09</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="header-status">
+            <span class="status-pill">
+                <span class="lbl">Status :</span>
+                <span id="statusSumber" style="color:#d97706;"><span class="st-spinner"></span>Memuat data...</span>
+            </span>
+        </div>
+        <svg class="ombak" viewBox="0 0 1440 44" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0,26 C180,44 360,4 560,16 C760,28 900,8 1100,18 C1260,26 1360,14 1440,22 L1440,44 L0,44 Z" fill="rgba(255,255,255,0.14)"/>
+            <path d="M0,34 C220,20 420,40 640,30 C860,20 1040,38 1240,30 C1340,26 1400,32 1440,30 L1440,44 L0,44 Z" fill="rgba(255,255,255,0.20)"/>
+        </svg>
+    </div>
+
+    <!-- PEMILIH RT (tab RT 08 / RT 09) — pemisah data viewer, sama dengan Petugas -->
+    <div class="rt-switch" role="tablist" aria-label="Pilih RT">
+        <button class="rt-btn rt-aktif" id="rtBtn08" onclick="pilihRT('08')" title="Lihat data RT 08">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>
+            RT 08
+        </button>
+        <button class="rt-btn" id="rtBtn09" onclick="pilihRT('09')" title="Lihat data RT 09">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>
+            RT 09
+        </button>
+    </div>
+
+    <!-- PANEL PERIODE (navigasi antar bulan yang ada datanya) -->
+    <div class="card">
+        <div class="periode-baris">
+            <button class="tombol-chevron" id="btnPrev" onclick="bulanLalu()" aria-label="Periode sebelumnya">&#8249;</button>
+            <div class="periode-tengah">
+                <span class="periode-label">Periode Aktif</span>
+                <span class="periode-nilai" id="labelPeriodeAktif">&mdash;</span>
+            </div>
+            <button class="tombol-chevron" id="btnNext" onclick="bulanBerikutnya()" aria-label="Periode berikutnya">&#8250;</button>
+        </div>
+        <div class="chips-periode" id="chipsPeriode" style="display:none;"></div>
+    </div>
+
+    <!-- REKAP / KPI -->
+    <div class="kpi-grid">
+        <div class="kpi kpi-penuh">
+            <div class="kpi-ikon kpi-biru"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+            <div class="kpi-isi"><span>Total Pelanggan</span><b id="recTotalPelanggan">0</b><i class="kpi-cap">terdaftar bulan ini</i></div>
+        </div>
+        <div class="kpi">
+            <div class="kpi-ikon kpi-cyan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg></div>
+            <div class="kpi-isi"><span>Pemakaian Air</span><b id="recTotalM3" class="teks-cyan">0 m&sup3;</b><i class="kpi-cap" id="capPemakaian">&nbsp;</i></div>
+        </div>
+        <div class="kpi">
+            <div class="kpi-ikon kpi-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg></div>
+            <div class="kpi-isi"><span>Total Uang</span><b id="recTotalUangM3" class="teks-hijau">Rp 0</b></div>
+        </div>
+        <div class="kpi">
+            <div class="kpi-ikon kpi-biru"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></div>
+            <div class="kpi-isi"><span>Air Terbayar</span><b id="recAirLunas" class="teks-cyan">0 m&sup3;</b><i class="kpi-cap" id="capAirLunas">&nbsp;</i></div>
+        </div>
+        <div class="kpi">
+            <div class="kpi-ikon kpi-hijau"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg></div>
+            <div class="kpi-isi"><span>Uang Masuk</span><b id="recUangMasuk" class="teks-hijau">Rp 0</b></div>
+        </div>
+    </div>
+
+    <div class="progres-bungkus">
+        <div class="progres-label">
+            <span>Progres Pembayaran (pemakai air)</span>
+            <b id="persenLunas">0%</b>
+        </div>
+        <div class="progres"><div id="barLunas" class="progres-isi" style="width:0%"></div></div>
+    </div>
+
+    <!-- PENCARIAN -->
+    <div class="card">
+        <div class="kotak-cari">
+            <span class="ikon-cari"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>
+            <input type="text" id="searchInput" class="field" oninput="cariPelanggan()" placeholder="Cari nama pelanggan...">
+        </div>
+    </div>
+
+    <!-- DAFTAR PELANGGAN -->
+    <div class="card">
+        <div class="judul-kartu"><span class="wadah-ikon hijau"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7"/><path d="M5 8.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8.5"/><path d="M9 21v-6h6v6"/></svg></span>Daftar Pelanggan<span class="mj-sub" id="hitungDaftar"></span></div>
+        <div id="tabelBody" class="daftar-pelanggan"></div>
+        <div id="kosongPencarian" class="kosong-cari" style="display:none;"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/><path d="m8.5 8.5 5 5"/><path d="m13.5 8.5-5 5"/></svg>Tidak ada pelanggan yang cocok dengan pencarian.</div>
+        <div id="kosongData" style="display:none;">
+            <div class="catatan" style="text-align:center;">Belum ada data yang bisa ditampilkan.</div>
+            <div class="info-inline">
+                <b>Cara menghubungkan database:</b><br>
+                1. Unggah <b>index.html</b> dan <b>api.php</b> ke folder yang sama di hosting PHP (contoh: htdocs InfinityFree).<br>
+                2. Pastikan konfigurasi database di dalam api.php sudah sesuai.<br>
+                3. Buka halaman ini — data otomatis dibaca dari database MySQL.<br>
+                4. Mengisi data: <b>Export .sql</b> dari aplikasi utama &rarr; tombol <b>Import</b> di pojok kanan atas.
+            </div>
+        </div>
+    </div>
+
+    <footer class="kaki-app">
+        BPSPAMS TIRTA MAKMUR &bull; <span id="footerRT">SINDUHARJO 08/04</span><br>
+        
+    </footer>
+</div>
+
+<!-- MODAL RINCIAN (BACA SAJA) -->
+<div id="modalRincian" class="modal">
+    <div class="modal-content-wrapper">
+        <div class="form-box">
+            <div class="modal-kepala">
+                <h3><span class="wadah-ikon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M13 16H8"/></svg></span>Nota Pelanggan</h3>
+                <button class="tombol-tutup" onclick="tutupModal()" aria-label="Tutup"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+            </div>
+            <div class="modal-isi">
+                <div id="notaIsi"><!-- nota digenerate oleh JS --></div>
+                <div class="baris-tombol">
+                    <button class="btn btn-abu" onclick="tutupModal()">Tutup</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL KONFIRMASI IMPORT .sql ke DATABASE -->
+<div id="modalKonfirmasi" class="modal" onclick="if(event.target===this) tutupModalKonfirmasi(false)">
+    <div class="modal-content-wrapper">
+        <div class="form-box">
+            <div class="modal-kepala">
+                <h3><span class="wadah-ikon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"/><path d="M12 17h.01"/><circle cx="12" cy="12" r="10"/></svg></span>Konfirmasi Import</h3>
+                <button class="tombol-tutup" onclick="tutupModalKonfirmasi(false)" aria-label="Batal"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+            </div>
+            <div class="modal-isi">
+                <div class="konfirmasi-ikon ikon-kirim">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
+                </div>
+                <h4 class="konfirmasi-judul" id="konfirmasiJudul">Kirim ke Database?</h4>
+                <p class="konfirmasi-sub" id="konfirmasiSub">Pastikan data berikut sudah benar sebelum mengirim.</p>
+                <div class="konfirmasi-konten" id="konfirmasiKonten"></div>
+                <div class="konfirmasi-peringatan" id="konfirmasiPeringatan" style="display:none;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+                    <span id="konfirmasiTeksPeringatan"></span>
+                </div>
+                <div class="baris-tombol">
+                    <button class="btn btn-hijau-konfirmasi" id="konfirmasiBtnYa" onclick="tutupModalKonfirmasi(true)"><span id="konfirmasiBtnYaTeks">Ya, Kirim</span></button>
+                </div>
+                <button class="btn btn-abu" style="width:100%; margin-top:8px;" onclick="tutupModalKonfirmasi(false)">Batal</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- WADAH TOAST NOTIFIKASI -->
+<div id="toastWrap" class="toast-wrap"></div>
+<script>
+    /* ============================================================
+       PAM SINDU — MODE LIHAT (view-only)
+       Tampilan & rumus diambil persis dari aplikasi utama.
+       Sumber data: DATABASE MySQL via api.php (letakkan index.html
+       dan api.php satu folder di hosting PHP). Import .sql mengirim
+       baris ke database sehingga semua pengunjung melihat data sama.
+       Fallback pam.sql hanya untuk demo tanpa hosting PHP.
+       ============================================================ */
+
+    const TARIF_PER_M3 = 2500;        // sama seperti aplikasi utama
+    const BIAYA_BEBAN_STANDAR = 2000; // sama seperti aplikasi utama
+
+    // panah meter vektor tipis (pengganti karakter ➔)
+    const PANAH = '<svg class="panah-meter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>';
+
+    let semuaBaris = [];    // seluruh baris hasil parse (urutan sesuai file)
+    let daftarPeriode = []; // teks periode unik, urut kronologis
+    let idxPeriode = 0;     // indeks periode aktif di daftarPeriode
+    let excelData = [];     // baris periode aktif (nama variabel sama seperti aplikasi utama)
+    // URUTAN RUMAH — kemunculan PERTAMA tiap nama menurut urutan KRONOLOGIS
+    // periode, lalu urutan id database. Sama persis dengan susunDaftarDariBaris
+    // di aplikasi Petugas (rowid SQLite petugas bertambah sesuai urutan bulan
+    // dibuat), tapi LEBIH TAHAN BANTING: walau suatu hari bulan baru ke-import
+    // lebih dulu, atau bulan lama di-import ulang (id MySQL ikut berubah),
+    // urutan nama TETAP terkunci mengikuti bulan paling awal — salah urut
+    // tidak akan terulang di bulan/tahun berikutnya. Tanpa ini, periode yang
+    // barisnya tersimpan urut abjad (Oktober RT 08, September–Oktober RT 09)
+    // tampil melompat dari urutan rumah, padahal Juni–Juli benar.
+    let urutanReferensi = [];
+
+    function num(v) { const n = parseFloat(v); return isFinite(n) ? n : 0; }
+
+    /* ---------- PARSER .SQL (identik dengan aplikasi utama) ---------- */
+    function ekstrakInserts(sqlText) {
+        const hasil = [];
+        // Terima nama tabel baru (transaksi_pelanggan_rt08 / _rt09) maupun
+        // nama lama (transaksi_pelanggan tanpa suffix) untuk kompatibilitas
+        // backup .sql yang dibuat sebelum rename tabel.
+        const re = /INSERT\s+INTO\s+`?transaksi_pelanggan(?:_rt08|_rt09)?`?\s*\(/gi;
+        let m;
+        while ((m = re.exec(sqlText)) !== null) {
+            let i = m.index, stmt = "", inStr = false;
+            while (i < sqlText.length) {
+                const ch = sqlText[i];
+                if (inStr) {
+                    if (ch === "\\" && i + 1 < sqlText.length) { stmt += ch + sqlText[i + 1]; i += 2; continue; }
+                    if (ch === "'") inStr = false;
+                    stmt += ch; i++; continue;
+                }
+                if (ch === "'") { inStr = true; stmt += ch; i++; continue; }
+                if (ch === ";") break;
+                stmt += ch; i++;
+            }
+            hasil.push(stmt.trim());
+            re.lastIndex = i;
+        }
+        return hasil;
+    }
+
+    function parseInsertBaris(stmt) {
+        const mVal = stmt.toUpperCase().indexOf("VALUES");
+        if (mVal < 0) return [];
+        const mOpen = stmt.indexOf("(");
+        if (mOpen < 0 || mOpen > mVal) return [];
+        const kolom = stmt.slice(mOpen + 1, stmt.indexOf(")", mOpen))
+            .split(",").map(s => s.trim().replace(/`/g, ""));
+
+        // Ambil nama tabel dari statement INSERT untuk tag RT per baris.
+        // Nama tabel baru: transaksi_pelanggan_rt08 / _rt09. Nama lama:
+        // transaksi_pelanggan (tanpa suffix) → default rt08 (backward compat).
+        // Tag RT ini akan dibawa per baris sampai ke api.php, supaya baris
+        // bisa didistribusikan ke tabel yang benar (sebelumnya api.php pakai
+        // parameter ?rt global yg cuma mengirim semua baris ke satu tabel).
+        let rtTag = "08"; // default bila tidak dikenali
+        const mTabel = stmt.match(/INSERT\s+INTO\s+`?(transaksi_pelanggan(?:_rt08|_rt09)?)`?\s*\(/i);
+        if (mTabel) {
+            const namaTabel = mTabel[1].toLowerCase();
+            if (namaTabel.endsWith("_rt09")) rtTag = "09";
+            else if (namaTabel.endsWith("_rt08")) rtTag = "08";
+            else rtTag = "08"; // nama lama "transaksi_pelanggan" → default RT 08
+        }
+
+        const sisa = stmt.slice(stmt.indexOf("(", mVal));
+
+        const tupleTeks = [];
+        let cur = "", depth = 0, inStr = false, i = 0;
+        while (i < sisa.length) {
+            const ch = sisa[i];
+            if (inStr) {
+                if (ch === "\\" && i + 1 < sisa.length) { cur += ch + sisa[i + 1]; i += 2; continue; }
+                if (ch === "'") inStr = false;
+                cur += ch; i++; continue;
+            }
+            if (ch === "'") { inStr = true; cur += ch; i++; continue; }
+            if (ch === "(") {
+                depth++;
+                if (depth === 1) { cur = ""; i++; continue; }
+            } else if (ch === ")") {
+                depth--;
+                if (depth === 0) { tupleTeks.push(cur); cur = ""; i++; continue; }
+            }
+            if (depth > 0) cur += ch;
+            i++;
+        }
+
+        const hasil = [];
+        for (const t of tupleTeks) {
+            const nilai = [];
+            let v = "", str = false, j = 0;
+            while (j < t.length) {
+                const ch = t[j];
+                if (str) {
+                    if (ch === "\\" && j + 1 < t.length) { v += t[j + 1]; j += 2; continue; }
+                    if (ch === "'") { str = false; j++; continue; }
+                    v += ch; j++; continue;
+                }
+                if (ch === "'") { str = true; j++; continue; }
+                if (ch === ",") { nilai.push(v.trim()); v = ""; j++; continue; }
+                v += ch; j++;
+            }
+            if (v.trim() !== "") nilai.push(v.trim());
+            if (kolom.length === 0 || nilai.length === 0) continue;
+            const row = {};
+            kolom.forEach((k, idx) => { if (idx < nilai.length) row[k] = nilai[idx]; });
+            // Bawa tag RT supaya api.php tahu baris ini milik tabel mana.
+            row.rt = rtTag;
+            hasil.push(row);
+        }
+        return hasil;
+    }
+
+    function barisDariSql(r) {
+        if (!r || !r.periode || !r.nama) return null;
+        return {
+            periode: r.periode,
+            nama: r.nama,
+            meter_awal: num(r.meter_awal),
+            meter_akhir: num(r.meter_akhir),
+            cash: num(r.cash),
+            biaya_beban: num(r.biaya_beban),
+            saldo_lalu: num(r.saldo_lalu),
+            status: (r.status === "Sudah Bayar") ? "Sudah Bayar" : "Belum Bayar"
+        };
+    }
+
+    /* ---------- URUTAN PERIODE KRONOLOGIS (tanpa hardcode nama bulan) ---------- */
+    const NAMA_BULAN = {
+        januari: 1, februari: 2, maret: 3, april: 4, mei: 5, juni: 6, juli: 7,
+        agustus: 8, september: 9, oktober: 10, november: 11, desember: 12,
+        january: 1, february: 2, march: 3, may: 5, june: 6, july: 7,
+        august: 8, october: 10, december: 12
+    };
+
+    function kunciPeriode(teks) {
+        const s = String(teks || "").toLowerCase();
+        let tahun = 0, bulan = 0;
+        const mTahun = s.match(/(20\d{2}|19\d{2})/);
+        if (mTahun) tahun = parseInt(mTahun[1], 10);
+        for (const nm in NAMA_BULAN) {
+            if (s.indexOf(nm) >= 0) { bulan = NAMA_BULAN[nm]; break; }
+        }
+        if (!bulan && mTahun) {
+            // format angka: 2026-06 / 2026/06 (tahun dulu), atau 06-2026 / 06/2026
+            let m = s.match(/20\d{2}\D(\d{1,2})\b/);
+            if (m) bulan = parseInt(m[1], 10);
+            else { m = s.match(/\b(\d{1,2})\D+20\d{2}/); if (m) bulan = parseInt(m[1], 10); }
+        }
+        if (bulan < 1 || bulan > 12) bulan = 0;
+        return { kunci: (tahun || 0) * 12 + (bulan || 0) };
+    }
+
+    function susunPeriode(baris) {
+        const teksUnik = [];
+        const posisi = {};
+        baris.forEach(r => {
+            if (!(r.periode in posisi)) { posisi[r.periode] = teksUnik.length; teksUnik.push(r.periode); }
+        });
+        teksUnik.sort((a, b) => {
+            const ka = kunciPeriode(a), kb = kunciPeriode(b);
+            if (ka.kunci !== kb.kunci) return ka.kunci - kb.kunci;
+            return posisi[a] - posisi[b];
+        });
+        return teksUnik;
+    }
+
+    /* ---------- STATUS SUMBER DATA ---------- */
+    function setStatusSumber(teks, warna, ikon) {
+        const el = document.getElementById("statusSumber");
+        if (el) {
+            const ik = ikon === "putar" ? '<span class="st-spinner"></span>'
+                     : ikon === "led" ? '<span class="st-led" style="background:' + warna + '"></span>'
+                     : "";
+            el.innerHTML = ik + teks;
+            el.style.color = warna;
+        }
+    }
+
+    /* ---------- MUAT DATA (utama: DATABASE via api.php) ---------- */
+    let modeSumber = "db"; // "db" = MySQL via api.php | "lokal" = pam.sql / file manual (tanpa database)
+
+    /* ---------- PEMILIH RT (tab RT 08 / RT 09) ----------
+       Viewer memilih RT untuk menampilkan data. Setiap RT punya tabel
+       sendiri di MySQL (transaksi_pelanggan_rt08 / _rt09). Saat user klik
+       tab RT, aplikasi muat ulang dari api.php?rt=08 atau rt=09.
+       State RT aktif HIDUP DI MEMORI SAJA (tidak disimpan localStorage),
+       default mulai dari RT 08 — sama dengan aplikasi Petugas. */
+    const DAFTAR_RT = [
+        { id: "08", label: "RT 08", judul: "Sinduharjo 08 / 04", judulFile: "SINDUHARJO 08/04" },
+        { id: "09", label: "RT 09", judul: "Sinduharjo 09 / 04", judulFile: "SINDUHARJO 09/04" }
+    ];
+    let rtAktif = "08";
+
+    function infoRT() { return DAFTAR_RT.find(r => r.id === rtAktif) || DAFTAR_RT[0]; }
+
+    function terapkanIdentitasRT() {
+        const info = infoRT();
+        const h = document.getElementById("headerRT");
+        if (h) h.textContent = info.judul;
+        const f = document.getElementById("footerRT");
+        if (f) f.textContent = info.judulFile;
+        document.title = "BPSPAMS TIRTA MAKMUR - " + info.judulFile;
+        DAFTAR_RT.forEach(r => {
+            const btn = document.getElementById("rtBtn" + r.id);
+            if (btn) btn.classList.toggle("rt-aktif", r.id === rtAktif);
+        });
+    }
+
+    function pilihRT(id) {
+        if (id === rtAktif || !DAFTAR_RT.some(r => r.id === id)) return;
+        rtAktif = id;
+        // Reset state tampilan supaya tidak ada sisa RT sebelumnya
+        semuaBaris = []; daftarPeriode = []; excelData = []; idxPeriode = 0; urutanReferensi = [];
+        terapkanIdentitasRT();
+        renderSemua();
+        // Sembunyikan toast lama yg mungkin masih muncul dari RT sebelumnya,
+        // lalu muat data baru dengan silent=true (tidak ada toast).
+        document.querySelectorAll('.toast').forEach(t => t.remove());
+        muatData(true);
+    }
+
+    /* ---------- TEKS RENTANG PERIODE (ramah pengunjung) ---------- */
+    function teksRentangPeriode() {
+        if (!daftarPeriode.length) return "belum ada data";
+        if (daftarPeriode.length === 1) return daftarPeriode[0];
+        const awal = daftarPeriode[0], akhir = daftarPeriode[daftarPeriode.length - 1];
+        // tahun sama -> "Juni – Agustus 2026", beda tahun -> "Desember 2025 – Februari 2026"
+        const thAkhir = akhir.split(" ").pop();
+        const awalSingkat = awal.endsWith(" " + thAkhir) ? awal.slice(0, awal.length - thAkhir.length - 1) : awal;
+        return awalSingkat + " – " + akhir;
+    }
+
+    // Urutan rumah = kemunculan PERTAMA tiap nama mengikuti urutan KRONOLOGIS
+    // periode (kunciPeriode), lalu urutan id database (baris dibaca ORDER BY id
+    // dari MySQL). Ini setara dengan susunDaftarDariBaris aplikasi Petugas
+    // (rowid di SQLite petugas bertambah sesuai urutan bulan dibuat) sehingga
+    // urutan nama viewer = urutan nama di aplikasi — TAPI tidak rusak walau
+    // urutan import berantakan (bulat uji data: hasil identik dgn Petugas,
+    // dan tetap benar walau baris di-import terbalik urutan bulannya).
+    function hitungUrutanReferensi() {
+        const beridx = semuaBaris.map((r, i) => ({ r, i }));
+        beridx.sort((a, b) => {
+            const ka = kunciPeriode(a.r.periode).kunci, kb = kunciPeriode(b.r.periode).kunci;
+            if (ka !== kb) return ka - kb; // kronologis periode dulu (Jun sebelum Juli, dst.)
+            return a.i - b.i;              // lalu urutan id dalam periode itu
+        });
+        const urut = [], lihat = new Set();
+        beridx.forEach(({ r }) => {
+            if (r.nama == null) return;
+            const n = String(r.nama);
+            if (!lihat.has(n)) { lihat.add(n); urut.push(n); }
+        });
+        urutanReferensi = urut;
+    }
+
+    // Ambil baris periode aktif lalu URUTKAN mengikuti urutan rumah.
+    // Nama yang tidak ada di urutan referensi (baru saja muncul) ditaruh di
+    // akhir tanpa merusak urutan relatif mereka.
+    function susunExcelDataPeriode() {
+        const teks = daftarPeriode[idxPeriode] || "";
+        excelData = semuaBaris.filter(b => b.periode === teks);
+        const posisi = new Map();
+        urutanReferensi.forEach((n, i) => posisi.set(n, i));
+        const posAkhir = urutanReferensi.length;
+        excelData.sort((a, b) =>
+            (posisi.has(a.nama) ? posisi.get(a.nama) : posAkhir) -
+            (posisi.has(b.nama) ? posisi.get(b.nama) : posAkhir));
+    }
+
+    function terapkanBaris(baris, namaSumber, dariDb) {
+        semuaBaris = baris;
+        hitungUrutanReferensi();
+        daftarPeriode = susunPeriode(semuaBaris);
+        // default tampil: periode TERBARU yang ada datanya
+        idxPeriode = daftarPeriode.length ? daftarPeriode.length - 1 : 0;
+        renderSemua();
+        setStatusSumber(dariDb ? "Terhubung" : "Terhubung (cadangan)", dariDb ? "#059669" : "#d97706", "led");
+        const info = document.getElementById("infoMuat");
+        if (info) info.innerHTML = "Sumber aktif: <b>" + namaSumber + "</b> — <b>" + semuaBaris.length +
+            "</b> baris, " + daftarPeriode.length + " periode: " + (daftarPeriode.join(" • ") || "-");
+    }
+
+    // baris dari api.php (MySQL) → bentuk yang sama dengan hasil parse .sql
+    function barisDariDb(r) {
+        return barisDariSql({
+            periode: r.periode, nama: r.nama,
+            meter_awal: r.meter_awal, meter_akhir: r.meter_akhir,
+            cash: r.cash, biaya_beban: r.biaya_beban,
+            saldo_lalu: r.saldo_lalu, status: r.status
+        });
+    }
+
+    async function muatData(silent) {
+        // silent=true → muat data tanpa toast "Data ... siap ditampilkan"
+        // (dipakai saat ganti tab RT, supaya toast sukses tidak ganggu).
+        // Tapi toast ERROR (database terputus, gagal) tetap muncul supaya
+        // user tahu ada masalah (mis. tabel RT 09 belum dibuat di MySQL).
+        setStatusSumber("Memuat data " + infoRT().label + "...", "#d97706", "putar");
+
+        // 1) UTAMA: database MySQL via api.php (bawa parameter rt=08/09)
+        try {
+            const res = await fetch("api.php?action=get_data&rt=" + rtAktif + "&v=" + Date.now());
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            const json = await res.json();
+            if (!json || json.status !== "success" || !Array.isArray(json.data)) throw new Error("jawaban api tidak dikenali");
+            modeSumber = "db";
+            const baris = json.data.map(barisDariDb).filter(Boolean);
+            terapkanBaris(baris, "Database (MySQL)", true);
+            // Toast "siap ditampilkan" hanya untuk muat pertama (silent=false),
+            // JANGAN tampilkan saat ganti tab RT — bikin ganggu.
+            if (!silent) showToast("Data " + teksRentangPeriode() + " siap ditampilkan", "");
+            // Kalau api.php balas field "info" (mis. tabel RT 09 belum ada),
+            // tampilkan toast info 1x supaya user tahu harus import data dulu.
+            if (json.info) showToast(json.info, "info");
+            return;
+        } catch (err) { /* lanjut ke fallback di bawah */ }
+
+        // 2) FALLBACK: pam.sql di folder (misal preview/demo tanpa hosting PHP)
+        try {
+            const res = await fetch("pam.sql?v=" + Date.now());
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            const teks = await res.text();
+            if (teks.indexOf("INSERT INTO") < 0) throw new Error("format");
+            modeSumber = "lokal";
+            terapkanSql(teks, "pam.sql (lokal)", false);
+            // Hanya tampilkan saat bukan ganti tab RT (silent=false).
+            if (!silent) showToast("Database tidak terjangkau — menampilkan pam.sql lokal", "info");
+            return;
+        } catch (err) { /* lanjut ke keadaan kosong */ }
+
+        // 3) KOSONG: database tidak terjangkau & tidak ada pam.sql
+        modeSumber = "db";
+        semuaBaris = []; daftarPeriode = []; excelData = [];
+        renderSemua();
+        setStatusSumber("Terputus", "#dc2626", "led");
+        // Hanya tampilkan saat bukan ganti tab RT (silent=false).
+        if (!silent) showToast("Database tidak terjangkau dan pam.sql tidak ditemukan", "gagal");
+    }
+
+    function barisMentahDariSql(teksSql) {
+        const hasil = [];
+        ekstrakInserts(teksSql).forEach(st => {
+            parseInsertBaris(st).forEach(r => hasil.push(r));
+        });
+        return hasil;
+    }
+
+    function terapkanSql(teksSql, namaSumber, dariDb) {
+        const hasil = barisMentahDariSql(teksSql).map(barisDariSql).filter(Boolean);
+        terapkanBaris(hasil, namaSumber, dariDb);
+    }
+
+    /* ---------- IMPORT .SQL → KIRIM KE DATABASE ---------- */
+    async function muatFileManual(file) {
+        const reader = new FileReader();
+        reader.onload = async e => {
+            const teks = String(e.target.result || "");
+            if (teks.indexOf("INSERT INTO") < 0) {
+                showToast("File tidak berisi INSERT INTO transaksi_pelanggan yang dikenali", "gagal");
+                return;
+            }
+
+            // database tidak tersedia → tampilkan lokal saja (tidak mengubah apa pun)
+            if (modeSumber !== "db") {
+                terapkanSql(teks, file.name + " (lokal)", false);
+                showToast("Database tidak terjangkau — file hanya ditampilkan lokal", "info");
+                return;
+            }
+
+            // Hitung ringkasan isi file: jumlah baris per RT, periode yg ada.
+            // Sebelum kirim ke database, tunjuk ke petugas apa yg akan dikirim
+            // supaya bisa konfirmasi dengan yakin (ganti confirm() native).
+            const baris = barisMentahDariSql(teks);
+            const jumlahRT08 = baris.filter(r => (r.rt || "08") === "08").length;
+            const jumlahRT09 = baris.filter(r => r.rt === "09").length;
+            const periodeUnik = [];
+            baris.forEach(r => { if (periodeUnik.indexOf(r.periode) < 0) periodeUnik.push(r.periode); });
+
+            // Bangun konten modal — tunjuk detail per-RT + periode
+            let konten = '<div class="baris-detail"><span class="k">File</span><span class="v">' + file.name + '</span></div>';
+            konten += '<div class="baris-detail"><span class="k">Total Baris</span><span class="v"><b>' + baris.length + '</b> baris</span></div>';
+            if (jumlahRT08 > 0) {
+                konten += '<div class="baris-detail"><span class="k">RT 08 (transaksi_pelanggan_rt08)</span><span class="v" style="color:#0369a1;">' + jumlahRT08 + ' baris</span></div>';
+            }
+            if (jumlahRT09 > 0) {
+                konten += '<div class="baris-detail"><span class="k">RT 09 (transaksi_pelanggan_rt09)</span><span class="v" style="color:#0369a1;">' + jumlahRT09 + ' baris</span></div>';
+            }
+            konten += '<div class="baris-detail"><span class="k">Periode di File</span><span class="v">' + (periodeUnik.join(", ") || "—") + '</span></div>';
+
+            const konfirmasi = await tampilkanKonfirmasiImport({
+                judul: "Kirim ke Database?",
+                sub: "Isi file akan didistribusikan ke tabel sesuai RT-nya. Periode yg sama di database akan DIGANTI (tidak dobel).",
+                teksYa: "Ya, Kirim",
+                kontenHTML: konten,
+                peringatanHTML: "Periode yg ada di file akan <b>DIGANTI</b> dengan isi file (tidak dobel). Periode lain di database tetap aman."
+            });
+            if (!konfirmasi) return;
+
+            setStatusSumber("Mengirim ke database...", "#d97706", "putar");
+            fetch("api.php?action=import_rows", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ password: PASS_IMPOR, rows: baris })
+            })
+            .then(r => r.json())
+            .then(json => {
+                if (!json || json.status !== "success") throw new Error((json && json.message) || "gagal tanpa keterangan");
+                // Tunjuk juga RT mana yg tersimpan (kalau api.php balas field "rt")
+                const infoRT = (json.rt && json.rt.length > 0) ? " — " + json.rt.join(", ") : "";
+                showToast("Tersimpan: " + json.tersimpan + " baris (" + (json.periode || []).join(", ") + infoRT + ")", "");
+                tutupPopupImpor(); // kotak kecil ditutup, daftar segar terlihat
+                muatData(); // baca ulang isi database terbaru
+            })
+            .catch(err => {
+                setStatusSumber("Data tidak tersimpan", "#dc2626", "led");
+                showToast("Gagal kirim ke database: " + err.message, "gagal");
+            });
+        };
+        reader.readAsText(file);
+    }
+
+    /* ---------- KOSONGKAN DATA DI DATABASE (RT 08 + RT 09) ---------- */
+    async function kosongkanDataDatabase() {
+        if (modeSumber !== "db") {
+            showToast("Database tidak terjangkau — tidak ada yang bisa dikosongkan", "gagal");
+            return;
+        }
+        const konfirmasi = await tampilkanKonfirmasiImport({
+            judul: "Kosongkan Data?",
+            sub: "Semua baris RT 08 & RT 09 di database akan DIHAPUS.",
+            teksYa: "Ya, Kosongkan",
+            kontenHTML: '<div class="baris-detail"><span class="k">RT 08 (transaksi_pelanggan_rt08)</span><span class="v">semua periode</span></div>' +
+                        '<div class="baris-detail"><span class="k">RT 09 (transaksi_pelanggan_rt09)</span><span class="v">semua periode</span></div>',
+            peringatanHTML: "Proses <b>PERMANEN</b> — website tampil kosong total. Data asli tetap aman di aplikasi Petugas; import ulang file .sql untuk mengisi kembali."
+        });
+        if (!konfirmasi) return;
+
+        setStatusSumber("Mengosongkan data...", "#d97706", "putar");
+        fetch("api.php?action=kosongkan_data", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ password: PASS_IMPOR })
+        })
+        .then(r => r.json())
+        .then(json => {
+            if (!json || json.status !== "success") throw new Error((json && json.message) || "gagal tanpa keterangan");
+            showToast("Data dikosongkan — " + json.terhapus + " baris terhapus", "info");
+            tutupPopupImpor();
+            muatData();
+        })
+        .catch(err => {
+            setStatusSumber("Data tidak dikosongkan", "#dc2626", "led");
+            showToast("Gagal kosongkan data: " + err.message, "gagal");
+        });
+    }
+
+    /* ---------- RENDER ---------- */
+    function renderSemua() {
+        renderPeriode();
+        muatDataPeriodeAktif();
+        renderDaftar();
+    }
+
+    function renderPeriode() {
+        const label = document.getElementById("labelPeriodeAktif");
+        const btnPrev = document.getElementById("btnPrev");
+        const btnNext = document.getElementById("btnNext");
+        const chips = document.getElementById("chipsPeriode");
+        if (!daftarPeriode.length) {
+            label.innerText = "—";
+            btnPrev.disabled = true; btnNext.disabled = true;
+            chips.style.display = "none";
+            return;
+        }
+        label.innerText = daftarPeriode[idxPeriode];
+        // Label periode di panel Laporan PDF ikut segar — supaya janji "Laporan PDF
+        // untuk bulan ini: ..." selalu sama dengan bulan yang benar-benar dicetak.
+        const lblLaporan = document.getElementById('lblPeriodeLaporan');
+        if (lblLaporan) lblLaporan.innerText = daftarPeriode[idxPeriode];
+        btnPrev.disabled = idxPeriode <= 0;
+        btnNext.disabled = idxPeriode >= daftarPeriode.length - 1;
+        if (daftarPeriode.length > 1) {
+            chips.style.display = "flex";
+            chips.innerHTML = "";
+            daftarPeriode.forEach((p, i) => {
+                const b = document.createElement("button");
+                b.type = "button";
+                b.className = "chip-periode" + (i === idxPeriode ? " aktif" : "");
+                b.innerText = p;
+                b.onclick = () => pilihPeriode(i);
+                chips.appendChild(b);
+            });
+        } else {
+            chips.style.display = "none";
+        }
+    }
+
+    function muatDataPeriodeAktif() {
+        susunExcelDataPeriode(); // filter periode aktif + urutkan sesuai urutan rumah
+    }
+
+    // navigasi mundur/maju — hanya antar periode yang ada datanya
+    function bulanLalu() { if (idxPeriode > 0) { idxPeriode--; renderSemua(); } }
+    function bulanBerikutnya() { if (idxPeriode < daftarPeriode.length - 1) { idxPeriode++; renderSemua(); } }
+    function pilihPeriode(i) { idxPeriode = i; renderSemua(); }
+
+    function cariPelanggan() { renderDaftar(); }
+
+    /* ---------- HITUNGAN (rumus sama persis dengan aplikasi utama) ---------- */
+    function hitungDetailPelanggan(item) {
+        let mLalu = parseFloat(item.meter_awal) || 0;
+        let mKini = parseFloat(item.meter_akhir) || 0;
+        let pemakaian = (mKini - mLalu) > 0 ? (mKini - mLalu) : 0;
+
+        let biayaAir = pemakaian * TARIF_PER_M3;
+        // Beban dibaca dari baris (bukan konstanta) — sejak aturan meter-awal,
+        // bulan pewaris tunggakan menyimpan beban numpuk (2.000 × bulan belum lunas).
+        let beban = parseFloat(item.biaya_beban) || BIAYA_BEBAN_STANDAR;
+        let saldoLalu = parseFloat(item.saldo_lalu) || 0;
+
+        let tagihanBulanIni = biayaAir + beban;
+        let sisaTagihanNet = tagihanBulanIni - saldoLalu;
+
+        let totalHarusBayar = sisaTagihanNet > 0 ? sisaTagihanNet : 0;
+        let cash = parseFloat(item.cash) || 0;
+        let selisihAset = cash - sisaTagihanNet;
+
+        return { pemakaian, biayaAir, beban, saldoLalu, tagihanBulanIni, sisaTagihanNet, totalHarusBayar, cash, selisihAset };
+    }
+
+    /* ---------- DAFTAR PELANGGAN (kartu 2 baris, tanpa tombol aksi) ---------- */
+    function renderDaftar() {
+        const wadah = document.getElementById('tabelBody');
+        if (!wadah) return;
+        wadah.innerHTML = '';
+
+        const q = (document.getElementById('searchInput').value || "").trim().toLowerCase();
+        let jumlahTampil = 0;
+
+        excelData.forEach((item, index) => {
+            if (q && String(item.nama).toLowerCase().indexOf(q) < 0) return;
+            jumlahTampil++;
+            let info = hitungDetailPelanggan(item);
+
+            // Kartu dashboard: badge Lunas + sisa utang (bila ada) tampil di sini,
+            // rincian lengkap uang lebih / utang lewat tombol LIHAT (modal rincian).
+            let statusMiniHtml = '';
+            let isMeterEntered = item.meter_akhir > 0 && item.meter_akhir >= item.meter_awal;
+
+            // Sisa utang pelanggan "Sudah Bayar" yang cash-nya kurang dari tagihan
+            // (selisihAset = cash - tagihanNet). Sama dengan aplikasi Petugas:
+            // tampil hanya bila defisit melebihi biaya beban — defisit kecil
+            // dianggap komisi petugas, bukan utang.
+            let utangHtml = '';
+            if (item.status === 'Sudah Bayar' && info.selisihAset < 0 && (-info.selisihAset) > info.beban) {
+                utangHtml = '<span class="pel-utang-mini">Utang Rp ' + Math.abs(info.selisihAset).toLocaleString('id-ID') + ' (nyusul)</span>';
+            }
+
+            if (item.status === 'Sudah Bayar') {
+                statusMiniHtml = `<span class="pel-mini pel-mini-lunas"><span>Lunas</span><svg class="wm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 13.4 C 6.8 14.8, 8.4 16.4, 9.6 18.4 C 12.4 14.6, 16.6 9.4, 20.6 5.6"/></svg></span>`;
+            } else {
+                // Yang belum bayar TIDAK diberi badge apapun — hanya yang lunas yang bertanda (keputusan user)
+                statusMiniHtml = '';
+            }
+
+            let meterTeks = isMeterEntered
+                ? `${item.meter_awal} ${PANAH} ${item.meter_akhir}`
+                : `${item.meter_awal} ${PANAH} ?`;
+
+            // Biaya beban (pelanggan tanpa pemakaian air) TIDAK ditampilkan di dashboard —
+            // lengkapnya baru muncul lewat tombol LIHAT (modal rincian).
+            const tagihanHtml = info.pemakaian > 0
+                ? `<b>Rp ${info.totalHarusBayar.toLocaleString('id-ID')}</b>`
+                : `<b class="pel-tagihan-kosong" title="Hanya biaya beban — cek lewat tombol Lihat">—</b>`;
+
+            const kartu = document.createElement('div');
+            kartu.className = 'pel-kartu';
+            kartu.title = 'No. ' + jumlahTampil + ' — ' + item.nama;
+            kartu.innerHTML = `
+                <div class="pel-atas">
+                    <span class="pel-nomor">${jumlahTampil}</span>
+                    <span class="pel-nama" title="${item.nama}">${item.nama}</span>
+                    ${statusMiniHtml}
+                </div>
+                <span class="pel-info">Meter <b>${meterTeks}</b> &nbsp;·&nbsp; Pakai <b>${info.pemakaian} m³</b></span>
+                <div class="pel-bawah">
+                    <div class="pel-tagihan">
+                        <span class="pel-tagihan-label">Tagihan bulan ini</span>
+                        ${tagihanHtml}
+                        ${utangHtml}
+                    </div>
+                </div>
+            `;
+            // satu-satunya cara membuka nota: tombol LIHAT (kartu tidak bisa diklik)
+            // LIHAT hanya aktif di bulan terbaru (belum tutup buku); bulan lama disabled
+            const btnLihat = document.createElement('button');
+            btnLihat.type = 'button';
+            btnLihat.className = 'btn-lihat';
+            btnLihat.innerText = 'Lihat';
+            const bulanAktif = idxPeriode === daftarPeriode.length - 1;
+            btnLihat.disabled = !bulanAktif;
+            btnLihat.title = bulanAktif
+                ? 'Buka nota ' + item.nama
+                : 'Detail hanya untuk bulan terbaru — bulan ini sudah tutup buku';
+            btnLihat.addEventListener('click', e => { e.stopPropagation(); bukaRincian(item); });
+            kartu.querySelector('.pel-bawah').appendChild(btnLihat);
+            wadah.appendChild(kartu);
+        });
+
+        const adaData = excelData.length > 0;
+        document.getElementById('kosongPencarian').style.display = (adaData && jumlahTampil === 0) ? 'block' : 'none';
+        document.getElementById('kosongData').style.display = adaData ? 'none' : 'block';
+        const totalBulan = excelData.length;
+        document.getElementById('hitungDaftar').innerText =
+            q ? (jumlahTampil + ' dari ' + totalBulan + ' orang') : (totalBulan + ' orang');
+
+        hitungRekap();
+    }
+
+    function hitungRekap() {
+        let totalPelanggan = excelData.length;
+        let totalM3BulanIni = 0;
+        let pemakaiBulanIni = 0; // pelanggan yang benar-benar memakai air bulan ini
+        let lunasPemakai = 0;    // di antara pemakai air itu, yang sudah bayar
+        let airLunasM3 = 0;      // m³ dari pelanggan yang sudah bayar (Air Terbayar)
+
+        excelData.forEach(item => {
+            let info = hitungDetailPelanggan(item);
+            totalM3BulanIni += info.pemakaian;
+            if (item.status === 'Sudah Bayar') {
+                airLunasM3 += info.pemakaian;
+                if (info.pemakaian > 0) lunasPemakai++;
+            }
+            if (info.pemakaian > 0) pemakaiBulanIni++;
+        });
+
+        let totalUangM3 = totalM3BulanIni * TARIF_PER_M3;
+        // Uang Masuk SINKRON dengan Air Terbayar: m³ terbayar × tarif per m³
+        let uangMasuk = airLunasM3 * TARIF_PER_M3;
+
+        document.getElementById('recTotalPelanggan').innerText = totalPelanggan;
+        document.getElementById('recTotalM3').innerText = totalM3BulanIni.toLocaleString('id-ID') + ' m³';
+        document.getElementById('recTotalUangM3').innerText = 'Rp ' + totalUangM3.toLocaleString('id-ID');
+        document.getElementById('recAirLunas').innerText = airLunasM3.toLocaleString('id-ID') + ' m³';
+        document.getElementById('recUangMasuk').innerText = 'Rp ' + uangMasuk.toLocaleString('id-ID');
+
+        // Keterangan kecil di bawah angka KPI: hanya info jumlah orang.
+        // Keterangan rumus "m³ × Rp" TIDAK ditampilkan (permintaan user).
+        document.getElementById('capPemakaian').innerText = totalPelanggan > 0 ? (pemakaiBulanIni + ' orang pakai air') : '';
+        document.getElementById('capAirLunas').innerText = totalPelanggan > 0 ? (lunasPemakai + ' orang lunas') : '';
+
+        // Progres pembayaran dihitung dari PEMAKAI AIR saja.
+        // Contoh: 45 pelanggan tapi hanya 30 yang memakai air -> patokannya 30, bukan 45.
+        const persen = pemakaiBulanIni > 0 ? Math.round((lunasPemakai / pemakaiBulanIni) * 100) : 0;
+        const bar = document.getElementById('barLunas');
+        if (bar) bar.style.width = persen + '%';
+        const elPersen = document.getElementById('persenLunas');
+        if (elPersen) {
+            elPersen.innerText = persen + '% (' + lunasPemakai + '/' + pemakaiBulanIni + ')';
+            elPersen.title = 'Dihitung dari ' + pemakaiBulanIni + ' pelanggan yang memakai air bulan ini (total pelanggan ' + totalPelanggan + ')';
+        }
+    }
+
+    /* ---------- MODAL RINCIAN (baca saja) ---------- */
+    /* ---------- NOTA PEMBAYARAN (modal LIHAT) ---------- */
+    const NAMA_PETUGAS = "ANDRI"; // petugas pemungut di nota — ubah di sini kalau berganti petugas
+
+    // Rantai tunggakan mundur: bulan-bulan sebelum `item` yang masih menyisakan
+    // utang, sampai ketemu bulan lunas / data habis.
+    // - Lunas    = Sudah Bayar dengan selisihAset >= -beban (defisit kecil = komisi petugas)
+    // - Belum dengan sisaTagihanNet <= 0 = tidak ada yang ditunggakan -> berhenti
+    // Setiap entri: { b: baris, i: hitungan, dibawa: bool }.
+    // `dibawa` = span meteran bulan itu sudah ikut di dalam span bulan yang lebih
+    // baru (aturan meter-awal: bulan belum lunas -> meteran awal bulan berikutnya
+    // tidak maju melewati akhir bulan itu). Blok `dibawa` tampil sebagai catatan
+    // meteran saja dan TIDAK dijumlah ke total (mencegah hitung dobel).
+    function rantaiTunggakanMundur(item) {
+        // Mulai dari periode baris yang DILIHAT (bukan periode aktif) supaya
+        // rantai selalu benar walau dipanggil dari konteks periode lain.
+        const idxItem = daftarPeriode.indexOf(String(item.periode));
+        if (idxItem < 0) return [];
+        const rantai = [];
+        let bottom = num(item.meter_awal); // bawah span bulan terbaru yang sudah diproses
+        let adaDibawa = false;
+        for (let i = idxItem - 1; i >= 0; i--) {
+            const p = daftarPeriode[i];
+            const b = semuaBaris.find(x => x.periode === p && String(x.nama) === String(item.nama));
+            if (!b) break;
+            const info = hitungDetailPelanggan(b);
+            const lunas = b.status === 'Sudah Bayar' && info.selisihAset >= -info.beban;
+            if (lunas) break;
+            if (b.status !== 'Sudah Bayar' && info.sisaTagihanNet <= 0) break;
+            // Span bulan ini menempel ke span yang lebih baru bila akhirnya
+            // melewati bawah span baru (meteran awal baru tidak maju penuh).
+            const dibawa = adaDibawa || num(b.meter_akhir) > bottom;
+            if (dibawa) adaDibawa = true;
+            rantai.unshift({ b, i: info, dibawa });
+        }
+        return rantai;
+    }
+
+    // "Juni 2026" + "Agustus 2026" -> "Juni – Agustus 2026" (tahun sama tidak diulang)
+    function singkatRentang(a, b) {
+        if (a === b) return a;
+        const ta = String(a).trim().split(' '), tb = String(b).trim().split(' ');
+        if (ta.length > 1 && tb.length > 1 && ta[ta.length - 1] === tb[tb.length - 1]) {
+            return ta.slice(0, -1).join(' ') + ' \u2013 ' + b;
+        }
+        return a + ' \u2013 ' + b;
+    }
+
+    // Format rupiah global (dipakai renderer blok tunggakan & nota)
+    const rp = n => 'Rp ' + Math.abs(n).toLocaleString('id-ID');
+
+    // Render blok per bulan untuk rantai tunggakan (dipakai jalur Belum Bayar dan
+    // rincian tunggakan di jalur Sudah Bayar). Balikkan { html, subtotal, totalM3 }.
+    // subtotal = uang yang benar-benar belum dibayar menurut rantai; blok `dibawa`
+    // hanya catatan meteran — uangnya sudah menjadi bagian span bulan tujuan
+    // (aturan meter-awal), jadi tidak boleh dijumlah lagi (mencegah dobel).
+    function renderBlokTunggakan(rantai, periodeTujuan) {
+        const namaBulan = p => String(p).trim().split(' ')[0];
+        let html = '', subtotal = 0, totalM3 = 0, pertamaNonAbsorbed = true;
+        rantai.forEach(e => {
+            const b = e.b, i = e.i;
+            if (e.dibawa) {
+                html += `
+                <div class="nota-bulan nota-bulan-dibawa">
+                    <div class="nota-bulan-judul">&#9656; ${b.periode} &mdash; belum dibayar</div>
+                    <div class="nota-baris"><span>Meteran</span><b>${b.meter_awal} ${PANAH} ${b.meter_akhir}</b></div>
+                    <div class="nota-baris"><span>Tunggakan bulan ini dibawa ke ${periodeTujuan} (meteran awal tidak maju)</span><b>&mdash;</b></div>
+                </div>`;
+                return;
+            }
+            const jumlahBulan = i.biayaAir + i.beban;
+            subtotal += jumlahBulan - i.cash;
+            totalM3 += i.pemakaian;
+            let barisSaldo = '', barisCash = '';
+            // Saldo bawaan (utang/deposit dari SEBELUM rantai) hanya ditampilkan
+            // sekali, di blok pertama yang tidak dibawa — saldo bulan-bulan di
+            // dalam rantai sudah mewakili tagihan bulannya masing-masing.
+            if (pertamaNonAbsorbed) {
+                pertamaNonAbsorbed = false;
+                if (i.saldoLalu !== 0) {
+                    barisSaldo = `<div class="nota-baris"><span>${i.saldoLalu < 0 ? 'Kurang bayar bulan-bulan sebelumnya (ditambahkan)' : 'Deposit bulan-bulan sebelumnya (dikurangkan)'}</span><b>${i.saldoLalu < 0 ? '' : '\u2212 '}${rp(i.saldoLalu)}</b></div>`;
+                    subtotal -= i.saldoLalu;
+                }
+            }
+            if (i.cash > 0) {
+                barisCash = `<div class="nota-baris"><span>Uang diterima (cash)</span><b>${rp(i.cash)}</b></div>`;
+            }
+            html += `
+                <div class="nota-bulan">
+                    <div class="nota-bulan-judul">&#9656; ${b.periode} &mdash; belum dibayar</div>
+                    <div class="nota-baris"><span>Meteran</span><b>${b.meter_awal} ${PANAH} ${b.meter_akhir}</b></div>
+                    <div class="nota-baris"><span>Pemakaian ${i.pemakaian} m&sup3; &times; Rp ${TARIF_PER_M3.toLocaleString('id-ID')}</span><b>${rp(i.biayaAir)}</b></div>
+                    <div class="nota-baris"><span>Biaya beban</span><b>${rp(i.beban)}</b></div>
+                    ${barisSaldo}
+                    ${barisCash}
+                    <div class="nota-baris nota-jumlah"><span>Jumlah ${namaBulan(b.periode)}</span><b>${rp(jumlahBulan)}</b></div>
+                </div>`;
+        });
+        return { html, subtotal, totalM3 };
+    }
+
+    function bukaRincian(item) {
+        const info = hitungDetailPelanggan(item);
+        const rp = n => 'Rp ' + Math.abs(n).toLocaleString('id-ID');
+        const namaBulan = p => String(p).trim().split(' ')[0];
+        const kepala = `
+            <div class="nota-atas">
+                <div class="nota-judul">BUKTI PEMBAYARAN AIR - BPSPAMS TIRTA MAKMUR</div>
+                <div class="nota-sub">${infoRT().judulFile}, SOMOPURO, JOGONALAN</div>
+            </div>`;
+        let html = '';
+
+        if (item.status === 'Sudah Bayar') {
+            /* ===== SUDAH BAYAR — banner hijau "PEMBAYARAN DITERIMA" =====
+               Rincian & sisa utang disamakan dengan aplikasi Petugas:
+               selisihAset = cash - (tagihan - saldoLalu).
+               - Defisit > biaya beban  → blok merah "Sisa utang" (nyusul bulan depan)
+               - Defisit <= beban       → komisi petugas, tidak ditampilkan utang
+               - Surplus                → lebih bayar jadi deposit bulan depan
+               - Tagihan ditutup deposit (totalHarusBayar 0) → banner khusus deposit */
+            const ketSaldo = info.saldoLalu < 0 ? 'Kurang bayar bulan lalu (ditambahkan)'
+                          : info.saldoLalu > 0 ? 'Deposit bulan lalu (dikurangkan)'
+                          : 'Saldo bulan lalu';
+            /* Rincian tunggakan per bulan — pengganti satu baris "Kurang bayar
+               bulan lalu Rp X": telusuri bulan-bulan sebelumnya yang menyisakan
+               utang (Belum Bayar, atau Sudah Bayar defisit / titip uang), tampilkan
+               meteran + jumlah tiap bulan. Total tagihan tetap memakai catatan
+               saldo_lalu (kebenaran uang); blok di bawah hanya rinciannya. */
+            const mundurTgk = info.saldoLalu < 0 ? rantaiTunggakanMundur(item) : [];
+            const hasilTgk = mundurTgk.length ? renderBlokTunggakan(mundurTgk, item.periode) : null;
+            const catatanSelisih = (hasilTgk && hasilTgk.subtotal !== -info.saldoLalu)
+                ? `<div class="nota-baris"><span>Selisih dengan catatan saldo (data bulan lebih lama tidak tersedia)</span><b>${rp(-info.saldoLalu - hasilTgk.subtotal)}</b></div>`
+                : '';
+            const utangSisa = info.selisihAset < 0 ? Math.abs(info.selisihAset) : 0;
+            const lebihBayar = info.selisihAset > 0 ? info.selisihAset : 0;
+            const utangTampak = utangSisa > info.beban; // sama dengan aturan aplikasi Petugas
+
+            let bannerHtml;
+            if (info.totalHarusBayar === 0 && info.sisaTagihanNet < 0) {
+                const sisaDeposit = -info.sisaTagihanNet + info.cash;
+                bannerHtml = `
+                    <div class="nota-banner nota-banner-hijau">
+                        <div class="banner-utama"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.3 2.4 2.4 4.8-5"/></svg>LUNAS &mdash; Ditutup Saldo Deposit</div>
+                        <div class="banner-angka">${rp(info.tagihanBulanIni)}</div>
+                        <div class="banner-sub">Tagihan bulan ini ditutup deposit &mdash; sisa deposit ${rp(sisaDeposit)}</div>
+                    </div>`;
+            } else {
+                bannerHtml = `
+                    <div class="nota-banner nota-banner-hijau">
+                        <div class="banner-utama"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.3 2.4 2.4 4.8-5"/></svg>Pembayaran Diterima</div>
+                        <div class="banner-angka">${rp(info.cash)}</div>
+                        <div class="banner-sub">${utangTampak ? 'Bayar sebagian &mdash; kurangnya nyusul bulan depan' : 'Terima kasih sudah membayar!'}</div>
+                    </div>`;
+            }
+
+            html = `
+            <div class="nota">
+                ${kepala}
+                <div class="nota-badan">
+                    <div class="nota-stempel-baris"><span class="nota-stempel nota-stempel-lunas">LUNAS</span></div>
+                    <div class="nota-identitas">
+                        <div><b>Periode</b> : ${item.periode}</div>
+                        <div><b>Nama Pelanggan</b> : ${item.nama}</div>
+                    </div>
+                    ${bannerHtml}
+                    <div class="nota-baris"><span>Meteran</span><b>${item.meter_awal} ${PANAH} ${item.meter_akhir} (pakai ${info.pemakaian} m&sup3;)</b></div>
+                    <div class="nota-baris"><span>Pemakaian air (${info.pemakaian} m&sup3; &times; Rp ${TARIF_PER_M3.toLocaleString('id-ID')})</span><b>${rp(info.biayaAir)}</b></div>
+                    <div class="nota-baris"><span>Biaya beban</span><b>${rp(info.beban)}</b></div>
+                    ${hasilTgk ? `
+                    <div class="nota-blok-tunggakan">
+                        <div class="nota-blok-judul">Rincian tunggakan &mdash; bulan yang belum dibayar</div>
+                        ${hasilTgk.html}
+                        <div class="nota-baris nota-jumlah"><span>Subtotal tunggakan</span><b>${rp(hasilTgk.subtotal)}</b></div>
+                        ${catatanSelisih}
+                    </div>` : `<div class="nota-baris"><span>${ketSaldo}</span><b>${info.saldoLalu < 0 ? '' : info.saldoLalu > 0 ? '\u2212 ' : ''}${rp(info.saldoLalu)}</b></div>`}
+                    <div class="nota-total"><span>TOTAL TAGIHAN BULAN INI</span><b>${rp(info.totalHarusBayar)}</b></div>
+                    <div class="nota-bayar">
+                        <span>Uang diterima (cash)</span><b>${rp(info.cash)}</b>
+                    </div>
+                    ${utangTampak ? `
+                    <div class="nota-banner nota-banner-merah" style="margin-top:10px; margin-bottom:0;">
+                        <div class="banner-utama"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V13"/><path d="M12 16.5h.01"/></svg>Sisa Utang &mdash; Nyusul Bulan Depan</div>
+                        <div class="banner-angka">${rp(utangSisa)}</div>
+                        <div class="banner-sub">Cash kurang dari total tagihan &mdash; sama dengan catatan aplikasi Petugas</div>
+                    </div>` : ''}
+                    ${lebihBayar > 0 ? `
+                    <div class="nota-bayar" style="background:#f0fdf4; border-color:#bbf7d0; margin-top:10px;">
+                        <span>Lebih bayar &mdash; jadi deposit bulan depan</span><b>${rp(lebihBayar)}</b>
+                    </div>` : ''}
+                    <div class="nota-petugas">
+                        Petugas pemungut yang bertanggung jawab: <b>( ${NAMA_PETUGAS} )</b>
+                    </div>
+                </div>
+            </div>`;
+        } else {
+            /* ===== BELUM BAYAR — blok per bulan + jumlah tiap bulan =====
+               Rantai = bulan aktif + bulan-bulan sebelumnya yang menyisakan utang,
+               TERMASUK bulan "Sudah Bayar" yang masih defisit (titip uang).
+               Total = jumlah tagihan bulan-bulan yang tidak dibawa lewat meteran,
+               ditambah utang / dikurangi deposit bawaan (saldo_lalu blok pertama).
+               Blok "dibawa" hanya catatan meteran: uangnya sudah menjadi bagian
+               span bulan aktif karena meteran awal tidak maju. */
+            const rantai = [...rantaiTunggakanMundur(item), { b: item, i: info, dibawa: false }];
+            const hasil = renderBlokTunggakan(rantai, item.periode);
+            let total = hasil.subtotal;
+            if (total < 0) total = 0; // deposit menutup semua tagihan
+            const subSaldo = total === 0 ? ' &mdash; deposit menutup semua tagihan' : '';
+
+            const rentang = rantai.length > 1
+                ? singkatRentang(rantai[0].b.periode, rantai[rantai.length - 1].b.periode)
+                : rantai[0].b.periode;
+
+            html = `
+            <div class="nota">
+                ${kepala}
+                <div class="nota-badan">
+                    <div class="nota-stempel-baris"><span class="nota-stempel nota-stempel-belum">BELUM LUNAS</span></div>
+                    <div class="nota-identitas">
+                        <div><b>Periode</b> : ${item.periode}</div>
+                        <div><b>Nama Pelanggan</b> : ${item.nama}</div>
+                    </div>
+                    <div class="nota-banner nota-banner-merah">
+                        <div class="banner-utama"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V13"/><path d="M12 16.5h.01"/></svg>Total Harus Dibayar Sekarang</div>
+                        <div class="banner-angka">${rp(total)}</div>
+                        <div class="banner-sub">${rantai.length} bulan belum dibayar: ${rentang} (${hasil.totalM3} m&sup3;)${subSaldo}</div>
+                    </div>
+                    ${hasil.html}
+                    <div class="nota-total"><span>TOTAL SEMUA (${hasil.totalM3} m&sup3;)</span><b>${rp(total)}</b></div>
+                    <div class="nota-petugas">
+                        Petugas pemungut yang bertanggung jawab: <b>( ${NAMA_PETUGAS} )</b>
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        document.getElementById('notaIsi').innerHTML = html;
+        document.getElementById('modalRincian').style.display = 'block';
+    }
+
+    function tutupModal() { document.getElementById('modalRincian').style.display = 'none'; }
+
+    /* ---------- MODAL KONFIRMASI IMPORT .sql ---------- */
+    let _resolveKonfirmasi = null;
+
+    /**
+     * Tampilkan modal konfirmasi kustom untuk Import .sql.
+     * opts: { judul, sub, teksYa, kontenHTML, peringatanHTML }
+     * Return: Promise<boolean> — true jika Ya, false jika Batal/tutup.
+     */
+    function tampilkanKonfirmasiImport(opts) {
+        return new Promise(resolve => {
+            _resolveKonfirmasi = resolve;
+            const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+            const setHTML = (id, val) => { const el = document.getElementById(id); if (el) el.innerHTML = val || ""; };
+            set("konfirmasiJudul", opts.judul || "Kirim ke Database?");
+            set("konfirmasiSub", opts.sub || "Pastikan data berikut sudah benar sebelum mengirim.");
+            set("konfirmasiBtnYaTeks", opts.teksYa || "Ya, Kirim");
+            setHTML("konfirmasiKonten", opts.kontenHTML || "");
+            setHTML("konfirmasiTeksPeringatan", opts.peringatanHTML || "");
+            document.getElementById("konfirmasiPeringatan").style.display = opts.peringatanHTML ? "flex" : "none";
+            document.getElementById("modalKonfirmasi").style.display = "block";
+        });
+    }
+
+    function tutupModalKonfirmasi(ya) {
+        document.getElementById("modalKonfirmasi").style.display = "none";
+        if (_resolveKonfirmasi) {
+            const r = _resolveKonfirmasi;
+            _resolveKonfirmasi = null;
+            r(!!ya);
+        }
+    }
+
+    /* ---------- TOAST ---------- */
+    function showToast(pesan, tipe) {
+        const wrap = document.getElementById('toastWrap');
+        const el = document.createElement('div');
+        el.className = 'toast' + (tipe === 'gagal' ? ' toast-gagal' : tipe === 'info' ? ' toast-info' : '');
+        el.innerText = pesan;
+        wrap.appendChild(el);
+        requestAnimationFrame(() => el.classList.add('muncul'));
+        setTimeout(() => {
+            el.classList.remove('muncul');
+            setTimeout(() => el.remove(), 300);
+        }, 3200);
+    }
+
+    /* ---------- GERBANG PASSWORD SETTING (klik SETTING → password dulu → baru menu) ---------- */
+    const popupImpor = document.getElementById('popupImpor');
+    const btnImpor = document.getElementById('btnImpor');
+    const PASS_IMPOR = "root"; // password menu setting (harus sama dengan di api.php)
+    let imporTerbuka = false;  // sekali benar, tetap terbuka sampai halaman dimuat ulang
+
+    function tampilGerbangKunci() {
+        document.getElementById('gerbangKunci').style.display = 'block';
+        document.getElementById('menuSetting').style.display = 'none';
+        document.getElementById('panelImpor').style.display = 'none';
+        document.getElementById('panelLaporan').style.display = 'none';
+    }
+    function cobaBukaImpor() {
+        const el = document.getElementById('passImpor');
+        if ((el.value || "").trim() === PASS_IMPOR) {
+            imporTerbuka = true;
+            showToast("Menu setting terbuka", "");
+            tampilMenuSetting();
+        } else {
+            showToast("Password salah — coba lagi", "gagal");
+            el.value = "";
+            el.focus();
+        }
+    }
+
+    /* ---------- PANEL DALAM MENU SETTING ---------- */
+    function tampilMenuSetting() {
+        document.getElementById('gerbangKunci').style.display = 'none';
+        document.getElementById('menuSetting').style.display = 'block';
+        document.getElementById('panelImpor').style.display = 'none';
+        document.getElementById('panelLaporan').style.display = 'none';
+    }
+    function bukaPanelImpor() {
+        document.getElementById('menuSetting').style.display = 'none';
+        document.getElementById('panelLaporan').style.display = 'none';
+        document.getElementById('panelImpor').style.display = 'block';
+    }
+    function bukaPanelLaporan() {
+        document.getElementById('menuSetting').style.display = 'none';
+        document.getElementById('panelImpor').style.display = 'none';
+        document.getElementById('panelLaporan').style.display = 'block';
+        document.getElementById('lblPeriodeLaporan').innerText = daftarPeriode[idxPeriode] || '-';
+    }
+    function kembaliMenuSetting() { tampilMenuSetting(); }
+
+    function posisikanPopupImpor() {
+        const r = btnImpor.getBoundingClientRect();
+        popupImpor.style.top = Math.round(r.bottom + 8) + 'px';
+        popupImpor.style.right = Math.max(8, Math.round(window.innerWidth - r.right)) + 'px';
+    }
+    function bukaPopupImpor() {
+        posisikanPopupImpor();
+        if (imporTerbuka) tampilMenuSetting(); else tampilGerbangKunci(); // password dulu baru menu
+        popupImpor.classList.add('buka');
+        btnImpor.classList.add('aktif');
+        btnImpor.setAttribute('aria-expanded', 'true');
+        if (!imporTerbuka) setTimeout(() => document.getElementById('passImpor').focus(), 60);
+    }
+    function tutupPopupImpor() {
+        popupImpor.classList.remove('buka');
+        btnImpor.classList.remove('aktif');
+        btnImpor.setAttribute('aria-expanded', 'false');
+    }
+    function popupImporTerbuka() { return popupImpor.classList.contains('buka'); }
+    function togglePopupImpor(e) {
+        if (e) e.stopPropagation();
+        if (popupImporTerbuka()) tutupPopupImpor(); else bukaPopupImpor();
+    }
+
+    /* ---------- EXPORT LAPORAN PDF (v5 — elegan biru: tipografi berjenjang, garis halus, napas luas) ---------- */
+    function buatDokumenLaporanPDF() {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+        const W = 210, M = 10, LK = W - M * 2; // margin 10mm — napas lebih lega, konten 190mm
+
+        const periode = daftarPeriode[idxPeriode] || '-';
+
+        // jsPDF TIDAK menghitung charSpace utk align right/center — teks meluber melewati
+        // anchor (dulu: "P E R I O D E" terpotong di tepi kertas, label strip geser kanan).
+        // Helper: geser anchor sebesar kelebihan lebar agar rata kanan/tengah benar-benar pas.
+        const teks = (str, x, y, opt) => {
+            const cs = (opt && opt.charSpace) || 0;
+            let ox = x;
+            if (opt && opt.align === 'right') ox = x - cs * (str.length - 1);
+            else if (opt && opt.align === 'center') ox = x - (cs * (str.length - 1)) / 2;
+            doc.text(str, ox, y, opt);
+        };
+
+        // ===== KEPALA DOKUMEN (latar putih, hierarki tipografi, aksen biru) =====
+        // logo: tetes air — garis luar biru + inti biru muda
+        doc.setDrawColor(30, 64, 175); doc.setLineWidth(0.65); doc.circle(15, 13.9, 6.4, 'S');
+        doc.setFillColor(96, 141, 234);
+        doc.triangle(15, 9.3, 12.1, 15.1, 17.9, 15.1, 'F');
+        doc.circle(15, 16.6, 3, 'F');
+
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(14.5);
+        doc.setTextColor(23, 37, 84);
+        doc.text('BPSPAMS TIRTA MAKMUR', 24.3, 12.4, { charSpace: 0.55 });
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(7.8);
+        doc.setTextColor(100, 116, 139);
+        doc.text('Penagihan Air • ' + (infoRT().judul).toLowerCase() + ', Somopuro, Jogonalan', 24.4, 17.4, { charSpace: 0.15 });
+
+        // blok periode kanan-atas: label mikro berjarak + nilai tebal biru
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(6.6);
+        doc.setTextColor(148, 163, 184);
+        teks('PERIODE', 200, 10.2, { align: 'right', charSpace: 1.6 });
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(11.5);
+        doc.setTextColor(30, 64, 175);
+        doc.text(String(periode).toUpperCase(), 200, 16.2, { align: 'right' });
+
+        // garis editorial: segmen biru tebal pendek + hairline panjang dalam satu poros
+        doc.setFillColor(30, 64, 175); doc.rect(M, 22, 30, 0.9, 'F');
+        doc.setDrawColor(203, 213, 225); doc.setLineWidth(0.3); doc.line(M + 33, 22.45, 200, 22.45);
+
+        // judul dokumen kiri + keterangan kanan (satu baseline, hierarki jelas)
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(12);
+        doc.setTextColor(15, 23, 42);
+        doc.text('LAPORAN IURAN AIR', M, 29.2, { charSpace: 1.9 });
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(7.9);
+        doc.setTextColor(100, 116, 139);
+        teks('Rekap bulanan iuran air pelanggan — disusun dari catatan petugas', 200, 29.2, { align: 'right', charSpace: 0.15 });
+
+        // ===== HITUNG RINGKASAN =====
+        let totPakai = 0;
+        excelData.forEach(it => {
+            const i = hitungDetailPelanggan(it);
+            totPakai += i.pemakaian;
+        });
+        const rp = n => "Rp " + n.toLocaleString('id-ID');
+
+        // ===== STRIP RINGKASAN (dua angka utama saja — besar & mencolok) =====
+        // bingkai biru tegas (0.55mm) — garis atas/bawah harus JELAS terlihat
+        const yStrip = 36, tStrip = 20;
+        doc.setDrawColor(30, 64, 175); doc.setLineWidth(0.55); doc.setFillColor(255, 255, 255);
+        doc.roundedRect(M, yStrip, LK, tStrip, 1.8, 1.8, 'FD');
+        const stat = [
+            ['TOTAL PELANGGAN', String(excelData.length), [15, 23, 42]],
+            ['PEMAKAIAN AIR', totPakai.toLocaleString('id-ID') + ' m³', [30, 64, 175]]
+        ];
+        stat.forEach((s, k) => {
+            const cx = M + LK / 4 * (2 * k + 1); // pusat seksi ke-k (dua seksi sama lebar)
+            doc.setFont('helvetica', 'normal'); doc.setFontSize(7.6);
+            doc.setTextColor(100, 116, 139);
+            teks(s[0], cx, yStrip + 7.2, { align: 'center', charSpace: 1.3 });
+            doc.setFont('helvetica', 'bold'); doc.setFontSize(16.5);
+            doc.setTextColor(s[2][0], s[2][1], s[2][2]);
+            doc.text(s[1], cx, yStrip + 15.2, { align: 'center' });
+            if (k < 1) { // sekat vertikal di tengah (cukup terlihat)
+                doc.setDrawColor(148, 163, 184); doc.setLineWidth(0.35);
+                doc.line(M + LK / 2, yStrip + 4, M + LK / 2, yStrip + tStrip - 4);
+            }
+        });
+
+        // ===== TABEL GAYA BUKU — iuran = biaya air SAJA (beban tidak dicantumkan).
+        // Aturan (permintaan pengelola): hanya bayar beban → kosong tanpa blok;
+        // meteran berjalan tapi belum bayar → blok kuning & rupiah DISEMBUNYIKAN;
+        // sudah bayar → iuran tampil. TOTAL hanya menjumlah iuran yang tampil (terbayar). =====
+        // Nama utk PDF: buang penanda coret <S>...</S> (petugas menandai pelanggan
+        // pindah dgn tag coret; di layar tampil tercoret, di PDF cukup teks bersih
+        // mis. "[PINDAH]") supaya tidak tercetak mentah seperti kode HTML.
+        const teksNama = n => String(n == null ? '' : n).replace(/<\/?s\b[^>]*>/gi, '');
+        let totalIuran = 0;
+        const belumIdx = new Set();
+        const body = excelData.map((it, i) => {
+            const info = hitungDetailPelanggan(it);
+            const tercatat = it.meter_akhir > 0 && it.meter_akhir >= it.meter_awal;
+            const sudah = it.status === 'Sudah Bayar';
+            const tampilIuran = sudah && info.biayaAir > 0; // hanya yang sudah bayar yang tunjukkan rupiah
+            if (tampilIuran) totalIuran += info.biayaAir;
+            if (!sudah && info.pemakaian > 0) belumIdx.add(i); // blok kuning hanya utk meteran berjalan
+            return [i + 1, teksNama(it.nama),
+                it.meter_awal,
+                tercatat ? it.meter_akhir : "",
+                tercatat ? info.pemakaian : "",
+                tampilIuran ? rp(info.biayaAir) : ""];
+        });
+        // Baris total iuran air di bawah tabel (biru muda lembut, teks biru tua — penutup yang tenang)
+        body.push([
+            { content: "TOTAL IURAN AIR", colSpan: 5, styles: { halign: "right", fontStyle: "bold", fillColor: [219, 234, 254], textColor: [30, 58, 138] } },
+            { content: rp(totalIuran), styles: { halign: "right", fontStyle: "bold", fillColor: [219, 234, 254], textColor: [30, 58, 138] } }
+        ]);
+
+        doc.autoTable({
+            startY: 61,
+            head: [
+                [
+                    { content: 'NO', rowSpan: 2 },
+                    { content: 'NAMA PELANGGAN', rowSpan: 2 },
+                    { content: 'ANGKA', colSpan: 3 },
+                    { content: 'IURAN (Rp)', rowSpan: 2 }
+                ],
+                ['METERAN AWAL', 'METERAN AKHIR', 'PEMAKAIAN AIR']
+            ],
+            body,
+            theme: 'grid', // garis penuh: horizontal + vertikal — jelas terbaca seperti tabel
+            styles: { font: "helvetica", fontSize: 8.3, cellPadding: 2.25, minCellHeight: 7.2, textColor: [51, 65, 85], lineColor: [113, 130, 156], lineWidth: 0.25 },
+            headStyles: { fillColor: [30, 64, 175], textColor: [255, 255, 255], fontStyle: "bold", halign: "center", fontSize: 7.5, cellPadding: 2.1, lineColor: [255, 255, 255], lineWidth: 0.3 },
+            columnStyles: {
+                0: { cellWidth: 11, halign: "center", textColor: [148, 163, 184], fontSize: 7.6 },
+                1: { cellWidth: 62, textColor: [15, 23, 42] },
+                2: { cellWidth: 29, halign: "center" },
+                3: { cellWidth: 29, halign: "center" },
+                4: { cellWidth: 27, halign: "center" },
+                5: { cellWidth: 32, halign: "right", textColor: [23, 37, 84] }
+            }, // 11+62+29+29+27+32 = 190mm persis (A4 - margin 10+10)
+            didParseCell: data => {
+                // (kedua baris kepala kini satu biru seragam — blok biru utuh penuh, tanpa "tangga" warna)
+                // blok kuning lembut utk pelanggan belum bayar (meteran berjalan)
+                if (data.section === 'body' && data.row.index < excelData.length && belumIdx.has(data.row.index)) {
+                    data.cell.styles.fillColor = [254, 240, 138];
+                }
+            },
+            margin: { left: M, right: M, top: 13, bottom: 15 }
+        });
+
+        // ===== (legenda dihapus — permintaan pengelola) =====
+
+        // ===== TANDA TANGAN (halaman terakhir, digambar hanya kalau muat) =====
+        const yTtd = doc.lastAutoTable.finalY + 10;
+        if (yTtd + 28 <= 284) {
+            const tglCetak = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+            doc.setFont('helvetica', 'normal'); doc.setFontSize(8.6); doc.setTextColor(71, 85, 105);
+            doc.text('Somopuro, ' + tglCetak, 165, yTtd, { align: 'center' });
+            const y1 = yTtd + 6.5;
+            doc.setTextColor(51, 65, 85);
+            doc.text('Dibuat oleh,', 45, y1, { align: 'center' });
+            doc.text('Mengetahui,', 165, y1, { align: 'center' });
+            doc.setDrawColor(51, 65, 85); doc.setLineWidth(0.22);
+            const y2 = y1 + 17;
+            doc.line(25, y2, 65, y2);
+            doc.line(145, y2, 185, y2);
+            doc.setFontSize(7.8); doc.setTextColor(100, 116, 139);
+            doc.text('Petugas PAM', 45, y2 + 4.2, { align: 'center' });
+            doc.text('Pengurus', 165, y2 + 4.2, { align: 'center' });
+        }
+
+        // Kaki halus semua halaman + pita biru mungil di puncak halaman lanjutan
+        const jmlHal = doc.getNumberOfPages();
+        for (let p = 1; p <= jmlHal; p++) {
+            doc.setPage(p);
+            if (p > 1) { doc.setFillColor(30, 64, 175); doc.rect(0, 0, W, 2.4, 'F'); }
+            doc.setDrawColor(203, 213, 225); doc.setLineWidth(0.3); doc.line(M, 285.5, 200, 285.5);
+            doc.setFont('helvetica', 'normal'); doc.setFontSize(6.9); doc.setTextColor(148, 163, 184);
+            doc.text('BPSPAMS TIRTA MAKMUR • Dicetak: ' + new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }), M, 290, { charSpace: 0.2 });
+            doc.text('Halaman ' + p + ' dari ' + jmlHal, 200, 290, { align: 'right' });
+        }
+        return doc;
+    }
+
+    async function exportLaporanPDF(rtTarget) {
+        // rtTarget = "08" atau "09". Fungsi ini mengambil data RT target
+        // langsung dari api.php (bukan pakai excelData RT aktif), supaya
+        // user bisa cetak RT 09 walaupun sedang di tab RT 08.
+        if (!rtTarget) rtTarget = rtAktif; // fallback: RT aktif
+        if (!window.jspdf || !window.jspdf.jsPDF) { showToast("Pustaka PDF belum termuat - cek koneksi internet", "gagal"); return; }
+
+        // Simpan state tampilan utk dipulihkan nanti
+        const simpanSemuaBaris = semuaBaris.slice();
+        const simpanDaftarPeriode = daftarPeriode.slice();
+        const simpanIdxPeriode = idxPeriode;
+        const simpanExcelData = excelData.slice();
+        const simpanRtAktif = rtAktif;
+
+        // Ambil data RT target dari api.php
+        showToast("Mengambil data RT " + rtTarget + "...", "info");
+        let dataRT;
+        try {
+            const res = await fetch("api.php?action=get_data&rt=" + rtTarget + "&v=" + Date.now());
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            const json = await res.json();
+            if (!json || json.status !== "success") throw new Error((json && json.message) || "gagal");
+            dataRT = (json.data || []).map(barisDariDb).filter(Boolean);
+        } catch (e) {
+            showToast("Gagal ambil data RT " + rtTarget + ": " + e.message, "gagal");
+            return;
+        }
+
+        if (!dataRT.length) {
+            showToast("RT " + rtTarget + " belum ada data — import file .sql dari Petugas dulu", "gagal");
+            return;
+        }
+
+        // Set state sementara pakai data RT target
+        rtAktif = rtTarget;
+        terapkanIdentitasRT();
+        semuaBaris = dataRT;
+        hitungUrutanReferensi();
+        daftarPeriode = susunPeriode(semuaBaris);
+        // CETAK PERIODE YANG SEDANG DILIHAT — sama dengan label "Laporan PDF
+        // untuk bulan ini: ..." di panel. Dulu selalu mencetak periode TERBARU
+        // walau user sedang membuka bulan lain (bikin PDF terlihat "ikut salah").
+        // Bila RT target tidak punya data periode itu, fallback ke periode
+        // terbaru + pemberitahuan supaya tidak mengejutkan.
+        const periodeDilihat = simpanDaftarPeriode[simpanIdxPeriode] || "";
+        const idxDilihat = daftarPeriode.indexOf(periodeDilihat);
+        if (idxDilihat >= 0) {
+            idxPeriode = idxDilihat;
+        } else {
+            idxPeriode = daftarPeriode.length ? daftarPeriode.length - 1 : 0;
+            showToast("RT " + rtTarget + " tidak punya data " + (periodeDilihat || "-") + " — mencetak periode terbaru: " + (daftarPeriode[idxPeriode] || "-"), "info");
+        }
+        susunExcelDataPeriode(); // urutan rumah — sama seperti tampilan utama
+
+        // Buat PDF
+        const doc = buatDokumenLaporanPDF();
+        const periode = daftarPeriode[idxPeriode] || 'laporan';
+        tutupPopupImpor();
+        doc.save("Laporan-RT" + rtTarget + "-" + periode.replace(/\s+/g, "-") + ".pdf");
+        showToast("Laporan PDF RT " + rtTarget + " " + periode + " dibuat", "");
+
+        // Pulihkan state RT aktif asli
+        rtAktif = simpanRtAktif;
+        terapkanIdentitasRT();
+        semuaBaris = simpanSemuaBaris;
+        // WAJIB: hitung ulang urutan rumah RT asli. Dulu urutanReferensi masih
+        // milik RT target (yang dicetak), sehingga begitu renderSemua() jalan
+        // seluruh daftar tampil URUT ID (Oktober jadi urut abjad) sampai halaman
+        // dimuat ulang — inilah penyebab "setelah cetak PDF urutan ikut salah".
+        hitungUrutanReferensi();
+        daftarPeriode = simpanDaftarPeriode;
+        idxPeriode = simpanIdxPeriode;
+        excelData = simpanExcelData;
+        renderSemua();
+    }
+
+    /* ---------- WIRING ---------- */
+    document.getElementById('fileSql').addEventListener('change', e => {
+        if (e.target.files && e.target.files[0]) muatFileManual(e.target.files[0]);
+        e.target.value = '';
+    });
+
+    const dropZone = document.getElementById('dropZone');
+    dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+    dropZone.addEventListener('drop', e => {
+        e.preventDefault(); dropZone.classList.remove('dragover');
+        const f = e.dataTransfer.files && e.dataTransfer.files[0];
+        if (f) muatFileManual(f);
+    });
+
+    document.getElementById('passImpor').addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); cobaBukaImpor(); }
+    });
+
+    document.getElementById('modalRincian').addEventListener('click', e => {
+        if (e.target.id === 'modalRincian') tutupModal();
+    });
+
+    // klik di luar kotak kecil → tutup popup import
+    document.addEventListener('click', e => {
+        if (!popupImporTerbuka()) return;
+        if (e.target.closest('#popupImpor') || e.target.closest('#btnImpor')) return;
+        tutupPopupImpor();
+    });
+    // jaga posisi popup tetap nempel di tombol saat scroll / ukuran layar berubah
+    window.addEventListener('scroll', () => { if (popupImporTerbuka()) posisikanPopupImpor(); }, { passive: true });
+    window.addEventListener('resize', () => { if (popupImporTerbuka()) posisikanPopupImpor(); });
+
+    document.addEventListener('keydown', e => {
+        if (e.key !== 'Escape') return;
+        if (popupImporTerbuka()) tutupPopupImpor(); else tutupModal();
+    });
+
+    /* ---------- MULAI ---------- */
+    terapkanIdentitasRT();
+    muatData();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+</body>
+</html>
