@@ -1761,14 +1761,16 @@
         let mLalu = parseFloat(item.METER_AWAL) || 0;
         let mKini = parseFloat(item.METER_AKHIR) || 0;
         let pemakaian = (mKini - mLalu) > 0 ? (mKini - mLalu) : 0;
-        
+
         let biayaAir = pemakaian * TARIF_PER_M3;
-        let beban = BIAYA_BEBAN_STANDAR; 
+        // Beban dibaca dari baris (bukan konstanta) — sejak aturan meter-awal,
+        // bulan pewaris tunggakan menyimpan beban numpuk (2.000 × bulan belum lunas).
+        let beban = parseFloat(item.BIAYA_BEBAN) || BIAYA_BEBAN_STANDAR;
         let saldoLalu = parseFloat(item.SALDO_LALU) || 0;
 
         let tagihanBulanIni = biayaAir + beban;
         let sisaTagihanNet = tagihanBulanIni - saldoLalu;
-        
+
         let totalHarusBayar = sisaTagihanNet > 0 ? sisaTagihanNet : 0;
         let cash = parseFloat(item.CASH) || 0;
         let selisihAset = cash - sisaTagihanNet;
@@ -1779,6 +1781,7 @@
             beban,
             saldoLalu,
             tagihanBulanIni,
+            sisaTagihanNet,
             totalHarusBayar,
             cash,
             selisihAset
@@ -2079,7 +2082,7 @@
         const konfirmasi = await tampilkanKonfirmasi({
             header: "Tutup Buku & Lanjut Periode",
             judul: periodeSekarang + " → " + periodeBaruPreview,
-            sub: "Meter Akhir jadi Meter Awal — sisa deposit/tunggakan otomatis dialihkan.",
+            sub: "Lunas: meter akhir jadi meter awal. Belum lunas: meteran awal menunggu di posisi terakhir yang dibayar — tunggakan dibawa lewat meteran, beban menumpuk, deposit dialihkan.",
             ikon: "ganti",
             teksYa: "Ya, Tutup Buku & Lanjut",
             jenisYa: "hijau",
@@ -2100,6 +2103,81 @@
         }
         const periodeBaruKey = getPeriodeText();
 
+        // === Aturan meter-awal (REVISI v1.4) ===
+        // Bulan baru tidak lagi SELALU "awal = akhir bulan lalu":
+        // - Bulan lalu LUNAS -> meteran maju penuh ke akhir bulan lalu (perilaku lama).
+        // - Bulan lalu TIDAK LUNAS -> meteran awal bulan baru MENUNGGU di posisi
+        //   terakhir yang sudah dibayar uangnya: awal = bawah rantai tunggakan +
+        //   floor(cash / tarif) m³ (titip uang maju sesuai harga). Tunggakan air
+        //   terbawa di dalam span meteran; beban menumpuk 2.000 × jumlah bulan
+        //   belum lunas; sisa uang yang tidak bisa diwakili meteran dibawa lewat
+        //   saldo_lalu (utang minus / kredit pembulatan plus).
+        const urutanPeriode = p => {
+            const teks = String(p).trim().toLowerCase();
+            const idxBulan = daftarBulan.findIndex(b => teks.startsWith(String(b).toLowerCase()));
+            const tahun = parseInt(teks.split(' ').pop(), 10) || 0;
+            return (idxBulan < 0 ? 0 : idxBulan) + tahun * 12;
+        };
+        const urutanSekarang = urutanPeriode(periodeSekarang);
+        const bungkusBaris = r => ({
+            NAMA: r.nama,
+            METER_AWAL: num(r.meter_awal),
+            METER_AKHIR: num(r.meter_akhir),
+            CASH: num(r.cash),
+            BIAYA_BEBAN: num(r.biaya_beban) || BIAYA_BEBAN_STANDAR,
+            SALDO_LALU: num(r.saldo_lalu),
+            STATUS: r.status
+        });
+        const hitungBarisBaru = (item, riwayat) => {
+            const infoLama = hitungDetailPelanggan(bungkusBaris(item));
+            // Lunas (defisit kecil <= beban dianggap komisi petugas): perilaku lama
+            if (infoLama.selisihAset >= -BIAYA_BEBAN_STANDAR) {
+                return {
+                    nama: item.nama,
+                    meter_awal: num(item.meter_akhir) || num(item.meter_awal) || 0,
+                    biaya_beban: BIAYA_BEBAN_STANDAR,
+                    saldo_lalu: infoLama.selisihAset
+                };
+            }
+            // Tidak lunas: tunggakan dibawa lewat meteran + beban numpuk
+            const akhirLama = num(item.meter_akhir);
+            const awalLama = num(item.meter_awal);
+            const bebanLama = num(item.biaya_beban) || BIAYA_BEBAN_STANDAR;
+            const D = infoLama.sisaTagihanNet - infoLama.cash; // uang yang masih menggantung
+            let months = 1, bottom = awalLama;
+            if (bebanLama > BIAYA_BEBAN_STANDAR) {
+                // Baris bulan lalu sudah aturan baru — beban numpuknya mewakili
+                // seluruh rantai dan meterannya sudah berdiri di bawah rantai.
+                months = Math.max(1, Math.round(bebanLama / BIAYA_BEBAN_STANDAR));
+            } else {
+                // Baris format lama (saldo_lalu) — telusuri mundur bulan-bulan
+                // yang belum lunas agar bawah meteran & jumlah beban benar.
+                let R = D;
+                for (let k = riwayat.length - 1; k >= 0 && R > 0; k--) {
+                    const wk = bungkusBaris(riwayat[k]);
+                    const infoK = hitungDetailPelanggan(wk);
+                    if (infoK.selisihAset >= -BIAYA_BEBAN_STANDAR) break; // lunas -> rantai berhenti
+                    if (wk.STATUS !== 'Sudah Bayar' && infoK.sisaTagihanNet <= 0) break;
+                    months++;
+                    bottom = wk.METER_AWAL;
+                    R -= (infoK.biayaAir + infoK.beban) - wk.CASH;
+                    if (R <= 0) break;
+                }
+            }
+            const batasAir = akhirLama > 0 ? Math.max(0, akhirLama - bottom) : 0;
+            const paidM3 = Math.max(0, Math.min(Math.floor(infoLama.cash / TARIF_PER_M3), batasAir));
+            const awalBaru = bottom + paidM3;
+            const bebanBaru = BIAYA_BEBAN_STANDAR * (months + 1);
+            const terwakili = (akhirLama - awalBaru) * TARIF_PER_M3 + months * BIAYA_BEBAN_STANDAR;
+            const sisaUang = D - terwakili;
+            return {
+                nama: item.nama,
+                meter_awal: awalBaru,
+                biaya_beban: bebanBaru,
+                saldo_lalu: -sisaUang // sisa > 0: utang bawaan (minus); sisa < 0: kredit pembulatan (plus)
+            };
+        };
+
         for (const rt of DAFTAR_RT) {
             let barisRT;
             try {
@@ -2108,24 +2186,27 @@
                 catatLogKoneksi("gagal", "Tutup Buku lewati " + rt.label + " (tabel belum siap): " + (e.message || e));
                 continue;
             }
-            const itemsBaru = barisRT.map(item => {
-                const itemUntukHitung = {
-                    NAMA: item.nama,
-                    METER_AWAL: num(item.meter_awal),
-                    METER_AKHIR: num(item.meter_akhir),
-                    CASH: num(item.cash),
-                    BIAYA_BEBAN: num(item.biaya_beban) || BIAYA_BEBAN_STANDAR,
-                    SALDO_LALU: num(item.saldo_lalu),
-                    STATUS: item.status
-                };
-                const infoLama = hitungDetailPelanggan(itemUntukHitung);
-                return {
-                    nama: item.nama,
-                    meter_awal: num(item.meter_akhir) || num(item.meter_awal) || 0,
-                    biaya_beban: BIAYA_BEBAN_STANDAR,
-                    saldo_lalu: infoLama.selisihAset
-                };
-            });
+
+            // Riwayat bulan-bulan SEBELUM bulan yang ditutup — untuk menelusuri
+            // rantai tunggakan pada data format lama. Kerangka bulan berikutnya
+            // (periode > sekarang) bukan riwayat dan diabaikan.
+            let riwayatPerNama = {};
+            try {
+                const semuaRows = await dbBacaTabel(rt.tabel, "periode," + KOLOM, {});
+                semuaRows.forEach(r => {
+                    if (urutanPeriode(r.periode) < urutanSekarang) {
+                        const nama = String(r.nama);
+                        (riwayatPerNama[nama] = riwayatPerNama[nama] || []).push(r);
+                    }
+                });
+                Object.values(riwayatPerNama).forEach(list =>
+                    list.sort((a, b) => urutanPeriode(a.periode) - urutanPeriode(b.periode)));
+            } catch (e) {
+                riwayatPerNama = {}; // tanpa riwayat — rantai format lama tak dapat ditelusuri
+            }
+
+            const itemsBaru = barisRT.map(item =>
+                hitungBarisBaru(item, riwayatPerNama[String(item.nama)] || []));
 
             const barisBaru = itemsBaru.map(it => ({
                 periode: periodeBaruKey,
@@ -2139,7 +2220,7 @@
             }));
 
             try {
-                await dbUpsertPeriodeTabel(rt.tabel, periodeBaruKey, barisBaru, ["meter_awal", "saldo_lalu"]);
+                await dbUpsertPeriodeTabel(rt.tabel, periodeBaruKey, barisBaru, ["meter_awal", "biaya_beban", "saldo_lalu"]);
             } catch (e) {
                 catatLogKoneksi("gagal", "Tutup Buku gagal untuk " + rt.label + " (" + rt.tabel + "): " + (e.message || e));
             }
@@ -2428,7 +2509,8 @@
 
         let pemakaian = (mKini - mLalu) > 0 ? (mKini - mLalu) : 0;
         let biayaAir = pemakaian * TARIF_PER_M3;
-        let beban = BIAYA_BEBAN_STANDAR;
+        // Beban dari baris — bulan pewaris tunggakan membawa beban numpuk
+        let beban = parseFloat(item.BIAYA_BEBAN) || BIAYA_BEBAN_STANDAR;
         let saldoLalu = parseFloat(item.SALDO_LALU) || 0;
 
         let tagihanBulanIni = biayaAir + beban;
@@ -2533,8 +2615,10 @@
         let pemakaian = (mKini - mLalu) > 0 ? (mKini - mLalu) : 0;
         let biayaAir = pemakaian * TARIF_PER_M3;
         let saldoLalu = parseFloat(item.SALDO_LALU) || 0;
-        
-        let tagihanBulanIni = biayaAir + BIAYA_BEBAN_STANDAR;
+        // Beban dari baris (bisa numpuk) — jangan pernah menimpa dengan konstanta
+        let bebanBaris = parseFloat(item.BIAYA_BEBAN) || BIAYA_BEBAN_STANDAR;
+
+        let tagihanBulanIni = biayaAir + bebanBaris;
         let totalHarusBayar = (tagihanBulanIni - saldoLalu) > 0 ? (tagihanBulanIni - saldoLalu) : 0;
 
         if (cash < totalHarusBayar) {
@@ -2549,7 +2633,7 @@
             meter_awal: mLalu,
             meter_akhir: mKini,
             cash: cash,
-            biaya_beban: BIAYA_BEBAN_STANDAR,
+            biaya_beban: bebanBaris,
             saldo_lalu: saldoLalu,
             status: 'Sudah Bayar'
         };
@@ -2583,7 +2667,7 @@
             meter_awal: mLalu,
             meter_akhir: mKini,
             cash: 0,
-            biaya_beban: BIAYA_BEBAN_STANDAR,
+            biaya_beban: parseFloat(item.BIAYA_BEBAN) || BIAYA_BEBAN_STANDAR,
             saldo_lalu: parseFloat(item.SALDO_LALU) || 0,
             status: 'Belum Bayar'
         };
