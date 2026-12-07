@@ -574,7 +574,7 @@
                 <h2>BPSPAMS TIRTA MAKMUR</h2>
                 <p>&bull; <span id="headerRT">Sinduharjo 08 / 04</span> &bull; <br>&bull; Petugas: <b id="headerPetugas" onclick="bukaGantiNamaPetugas()" title="Ketuk untuk ganti nama petugas" style="cursor:pointer;border-bottom:1px dotted rgba(255,255,255,.55);">&mdash;</b></p>
             </div>
-            <button class="tombol-backup" id="btnBukaBackup" onclick="bukaModalBackup()" title="Backup & Export — file .db / .sql, Import, Reset (tanpa password)">
+            <button class="tombol-backup" id="btnBukaBackup" onclick="bukaModalBackup()" title="Backup & Export — file .sql, Import, Reset (tanpa password)">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
                 Backup
             </button>
@@ -772,13 +772,9 @@
             </div>
             <div class="modal-isi isi-backup">
                 <div class="isi-backup-tombol">
-                    <button class="btn-export" id="btnExportDb" onclick="exportDatabase('db')">
-                        <span class="ik ik-biru" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></span>
-                        <span class="tx"><b>Export .db</b></span>
-                    </button>
                     <button class="btn-export" id="btnExportSql" onclick="exportDatabase('sql')">
                         <span class="ik ik-amber" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
-                        <span class="tx"><b>Export .sql</b></span>
+                        <span class="tx"><b>Export Backup (.sql)</b></span>
                     </button>
                 </div>
                 <p class="catatan" style="margin-top:0;">File backup dibagikan lewat <b>menu Bagikan</b> Android — simpan ke Drive / WhatsApp / Email untuk arsip aman.</p>
@@ -809,9 +805,9 @@
                 <button class="tombol-tutup" id="btnTutupImportAwal" onclick="lewatiImportAwal()" style="display:none;" aria-label="Lewati"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg></button>
             </div>
             <div class="modal-isi">
-                <p class="catatan" id="subImportAwal" style="margin-top:0;">Sekali saja: pilih <b>file backup .db</b> lama untuk memulihkan seluruh data (RT 08 + RT 09 sekaligus). Bila belum ada filenya, lewati — aplikasi mulai kosong.</p>
-                <button class="btn btn-primer btn-blok" onclick="document.getElementById('fileImportAwal').click()"><svg class="svgi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg> Pilih File Backup (.db / .sql)…</button>
-                <input type="file" id="fileImportAwal" accept=".db,.sqlite,.sqlite3,.db3,.sql,.txt" style="display:none;" onchange="importDbFileInput(this, 'infoImportAwal')">
+                <p class="catatan" id="subImportAwal" style="margin-top:0;">Sekali saja: pilih <b>file backup .sql</b> lama untuk memulihkan seluruh data (RT 08 + RT 09 sekaligus). Bila belum ada filenya, lewati — aplikasi mulai kosong.</p>
+                <button class="btn btn-primer btn-blok" onclick="document.getElementById('fileImportAwal').click()"><svg class="svgi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg> Pilih File Backup (.sql)…</button>
+                <input type="file" id="fileImportAwal" accept=".sql,.txt" style="display:none;" onchange="importDbFileInput(this, 'infoImportAwal')">
                 <div id="infoImportAwal" class="info-inline"></div>
                 <button class="btn tombol-batal btn-blok" id="btnLewatiImportAwal" style="margin-top:8px;" onclick="lewatiImportAwal()">Lewati — Mulai Kosong</button>
             </div>
@@ -1029,6 +1025,19 @@
             }
         }
         await idbSimpanBytes(bytes);
+    }
+
+    // Deteksi file SQLite asli: header "SQLite format 3" di 16 byte pertama.
+    // Dipakai lapisan database INTERNAL (validasi pam.db milik aplikasi)
+    // — BUKAN untuk file backup: format .db sudah dihapus, import/export
+    // semuanya lewat file .sql.
+    function terlihatSqlite(bytes) {
+        const tanda = "SQLite format 3";
+        if (!bytes || bytes.length < 100) return false;
+        for (let i = 0; i < tanda.length; i++) {
+            if (bytes[i] !== tanda.charCodeAt(i)) return false;
+        }
+        return true;
     }
 
     // Buka pam.db (atau buat baru bila belum ada), pastikan struktur
@@ -2607,22 +2616,21 @@
     }
 
     /* ============================================================
-       EXPORT DATABASE (BACKUP LENGKAP) - 2 MODE
-       Tombolnya ada di HEADER (di bawah judul):
-       mode "db"  : SALINAN PERSIS pam.db yang sedang terbuka
-                    (db.export) — berisi struktur + data terbaru
-                    kedua RT, termasuk urutan id (sqlite_sequence).
-       mode "sql" : dump teks .sql dari data live. File .sql
-                    ini khusus untuk WEBSITE (Menu Import .sql ke
-                    Database); pemulihan aplikasi Petugas memakai
-                    file .db (Menu Admin > Import).
-       NAMA FILE : pam-<tahun>-<bulan>.<ext> — contoh pam-2026-september.db
-                    / pam-2026-september.sql. Bulan & tahun WAJIB ada:
-                    tanpa itu, export bulan baru menimpa backup bulan lalu
-                    dan salinan lama HILANG (sangat berbahaya). Dengan
-                    nama berbeda per bulan, salinan lama tetap aman.
-                    Tanggal backup lengkap tetap tercantum di kop .sql
-                    dan pesan info panel ini.
+       EXPORT DATABASE (BACKUP LENGKAP) — FORMAT .sql SAJA
+       Tombolnya ada di HEADER (di bawah judul): SATU tombol
+       "Export Backup (.sql)" — format .db sudah DIHAPUS (keputusan
+       pemilik). File .sql ini dipakai untuk DUA hal sekaligus:
+       1. Upload ke WEBSITE (Menu Import .sql ke Database) — periode
+          yang sama DIGANTI, periode lain tetap aman.
+       2. Memulihkan aplikasi PETUGAS (Import Data Lama: pilih file
+          .sql) — baris baru ditambah, yang ada diperbarui, dan
+          penanda bulan kerja ikut maju ke bulan berdata terbaru.
+       NAMA FILE : pam-<tahun>-<bulan>.sql — contoh pam-2026-september.sql.
+                    Bulan & tahun WAJIB ada: tanpa itu, export bulan baru
+                    menimpa backup bulan lalu dan salinan lama HILANG
+                    (sangat berbahaya). Dengan nama berbeda per bulan,
+                    salinan lama tetap aman. Tanggal backup lengkap tetap
+                    tercantum di kop .sql dan pesan info panel ini.
        LOKASI    : APK — file dikirim lewat menu Bagikan Android
                     (WhatsApp / Drive / Email / Simpan ke Files);
                     laptop (uji) — file terunduh ke folder Download.
@@ -2711,10 +2719,10 @@
             "-- Berisi data SEMUA RT (RT 08 + RT 09) — 1 file, 2 tabel.",
             "-- Dibuat: " + new Date().toLocaleString('id-ID'),
             "-- Total baris: " + totalBaris,
-            "-- Pemakaian: file ini untuk diupload ke Website lewat Menu Import .sql",
-            "-- ke Database (periode yang sama DIGANTI, periode lain tetap aman).",
-            "-- Pemulihan aplikasi Petugas memakai file .db hasil Export",
-            "-- (Menu Admin > Import).",
+            "-- Pemakaian: diupload ke Website (Menu Import .sql ke Database,",
+            "-- periode yang sama DIGANTI, periode lain tetap aman) ATAU",
+            "-- dipakai memulihkan aplikasi Petugas (Import Data Lama:",
+            "-- pilih file .sql ini).",
             ""
         ].join("\n");
 
@@ -2800,20 +2808,18 @@
             "UPDATE " + nama + " SET updated_at = datetime('now','localtime') WHERE id = NEW.id; END");
     }
 
-    // (bangunDbDariBaris dihapus — export .db kini = salinan PERSIS database
-    // yang sedang terbuka via db.export(), tidak perlu dibangun ulang)
+    // (bangunDbDariBaris dihapus — export kini berformat .sql saja;
+    // format salinan .db dihapus 100% atas keputusan pemilik)
 
     async function exportDatabase(mode) {
-        // mode "db"  : salinan PERSIS pam.db yang sedang terbuka (db.export)
-        // mode "sql" : dump teks .sql dari data live (untuk website pelanggan)
+        // Export = dump teks .sql dari data live — SATU format untuk semua:
+        // upload ke website (Import .sql ke Database) DAN pemulihan aplikasi
+        // Petugas (Import Data Lama). Format .db sudah DIHAPUS 100%.
         // GLOBAL: 1 file berisi RT 08 + RT 09, tidak terikat RT di header.
         // APK  : file dikirim lewat menu Bagikan (WhatsApp/Drive/Email).
         // Laptop: file terunduh biasa ke folder Download.
-        mode = (mode === "sql") ? "sql" : "db";
-        const btnDb = document.getElementById("btnExportDb");
         const btnSql = document.getElementById("btnExportSql");
         const info = document.getElementById("infoExport");
-        if (btnDb) btnDb.disabled = true;
         if (btnSql) btnSql.disabled = true;
         try {
             if (!_dbLokal) await bukaDatabaseLokal();
@@ -2827,27 +2833,20 @@
             }
             const totalBaris = rincianRT.reduce((s, r) => s + r.jumlah, 0);
 
-            let blob, namaHasil;
-            if (mode === "db") {
-                const bytes = _dbLokal.export();
-                blob = new Blob([bytes], { type: "application/octet-stream" });
-                namaHasil = namaFileBackup("db");
-            } else {
-                const sqlData = [];
-                for (const rt of DAFTAR_RT) {
-                    try {
-                        const baris = await dbBacaTabel(
-                            rt.tabel,
-                            "id,periode,nama,meter_awal,meter_akhir,cash,biaya_beban,saldo_lalu,status,updated_at",
-                            null, 5000, "id"
-                        );
-                        baris.sort((a, b) => (Number(a.id) || 0) - (Number(b.id) || 0));
-                        sqlData.push({ tabel: rt.tabel, label: rt.label, baris });
-                    } catch (e) { /* tabel gagal dibaca — lewati */ }
-                }
-                blob = new Blob([buatDumpSql(sqlData)], { type: "application/sql" });
-                namaHasil = namaFileBackup("sql");
+            const sqlData = [];
+            for (const rt of DAFTAR_RT) {
+                try {
+                    const baris = await dbBacaTabel(
+                        rt.tabel,
+                        "id,periode,nama,meter_awal,meter_akhir,cash,biaya_beban,saldo_lalu,status,updated_at",
+                        null, 5000, "id"
+                    );
+                    baris.sort((a, b) => (Number(a.id) || 0) - (Number(b.id) || 0));
+                    sqlData.push({ tabel: rt.tabel, label: rt.label, baris });
+                } catch (e) { /* tabel gagal dibaca — lewati */ }
             }
+            const blob = new Blob([buatDumpSql(sqlData)], { type: "application/sql" });
+            const namaHasil = namaFileBackup("sql");
 
             const cara = await kirimFileBackup(blob, namaHasil);
 
@@ -2863,7 +2862,6 @@
         } catch (e) {
             showToast(IK.x + " Export database gagal: " + pesanErrorDB(e), "gagal");
         } finally {
-            if (btnDb) btnDb.disabled = false;
             if (btnSql) btnSql.disabled = false;
         }
     }
@@ -2881,14 +2879,17 @@
         if (kosong) kosong.style.display = (input && nTampil === 0) ? 'block' : 'none';
     }
 
-    // ============ IMPORT DATABASE (.db — UTAMA) ============
-    // Import memulihkan data dari file .db SQLite (bukan .sql lagi):
-    // file .db hasil Export berisi KEDUA tabel RT sekaligus, maka
-    // import juga mengembalikan RT 08 + RT 09 dalam satu jalanan.
+    // ============ IMPORT DATABASE (.sql — SATU-SATUNYA FORMAT) ============
+    // Import memulihkan data dari file .sql (format .db sudah DIHAPUS 100%
+    // atas keputusan pemilik — backup & transfer semuanya .sql, sama seperti
+    // file yang diupload ke Website). File .sql berisi KEDUA tabel RT
+    // sekaligus, maka import mengembalikan RT 08 + RT 09 dalam satu jalanan.
     // SATU pintu masuk — importDbFileInput(el): petugas memilih file
     // lewat file picker Android (Downloads / WhatsApp / Drive).
     // Semantik tulis: UPSERT per (periode, nama) — baris baru DITAMBAHKAN,
     // yang sudah ada DIPERBARUI, periode lain tidak disentuh. Aman diulang.
+    // Setelah import sukses, penanda bulan kerja ikut maju ke bulan
+    // berdata terbaru (lihat eksekusiImportDaftarRT).
 
     // Scanner sadar-kutip: ambil statement INSERT untuk tabel RT mana pun
     // (transaksi_pelanggan_rt08 ATAU transaksi_pelanggan_rt09 — dua-duanya
@@ -3000,43 +3001,8 @@
         };
     }
 
-    // Deteksi file SQLite asli: header "SQLite format 3" di 16 byte pertama
-    function terlihatSqlite(bytes) {
-        const tanda = "SQLite format 3";
-        if (!bytes || bytes.length < 100) return false;
-        for (let i = 0; i < tanda.length; i++) {
-            if (bytes[i] !== tanda.charCodeAt(i)) return false;
-        }
-        return true;
-    }
-
-    // Baca file .db via sql.js → daftar per-RT { tabel, label, baris }.
-    // File .db hasil Export berisi tabel rt08 + rt09 (keduanya dibaca;
-    // yang tidak ada di file dianggap kosong). Baris diurutkan menurut kolom
-    // id file supaya urutan rumah terjaga saat dipulihkan. Tabel lama
-    // "transaksi_pelanggan" (tanpa suffix) dianggap milik RT 08 bila tabel
-    // rt08 tidak ada / kosong di file (kompatibilitas backup lama).
-    function bacaTabelDariDbFile(SQL, bytes) {
-        const db = new SQL.Database(bytes);
-        const kolomSql = "id, periode, nama, meter_awal, meter_akhir, cash, biaya_beban, saldo_lalu, status";
-        const bacaSatu = nama => {
-            const rows = [];
-            try {
-                const stmt = db.prepare("SELECT " + kolomSql + " FROM " + nama + " ORDER BY id");
-                while (stmt.step()) rows.push(stmt.getAsObject());
-                stmt.free();
-            } catch (e) { /* tabel tidak ada di file ini — dianggap kosong */ }
-            return rows;
-        };
-        const hasil = DAFTAR_RT.map(rt => ({
-            tabel: rt.tabel, label: rt.label,
-            baris: bacaSatu(rt.tabel).map(barisDariSql).filter(Boolean)
-        }));
-        const lama = bacaSatu("transaksi_pelanggan").map(barisDariSql).filter(Boolean);
-        if (lama.length && hasil[0].baris.length === 0) hasil[0].baris = lama;
-        db.close();
-        return hasil;
-    }
+    // (bacaTabelDariDbFile & terlihatSqlite DIHAPUS bersama format .db —
+    // import hanya membaca file .sql melalui ekstrakInserts di bawah.)
 
     // Kunci periode TERBARU yang benar-benar berisi data dari barisan hasil
     // baca file import (dipakai jalur .db dan jalur .sql sekaligus). Baris
@@ -3118,44 +3084,17 @@
     function tampilkanErrorImport(e, info) {
         const m = String((e && e.message) || e);
         let pesan = m;
-        if (m.indexOf("BUKAN_SQLITE") === 0) {
-            const uk = m.split(":")[1] || "?";
-            pesan = "File bukan database SQLite yang valid (header 16 byte tidak cocok" +
-                (uk === "0" ? ", UKURAN TERBACA 0 BYTE — file picker memberi file kosong; coba file dari lokasi lain)" :
-                ", ukuran terbaca: " + uk + " byte") + ". Pastikan memilih file <b>.db</b> hasil Export (bukan file .sql).";
-        }
-        else if (m.indexOf("DB_BACA_GAGAL") === 0) pesan = "File .db dikenali SQLite tetapi tidak bisa dibuka mesin: <span style=\"font-size:12px\">" + m.replace("DB_BACA_GAGAL: ", "") + "</span>";
-        else if (m.includes("IMPORT_KOSONG")) pesan = "File tidak berisi baris transaksi yang bisa dibaca (kedua tabel RT kosong di file).";
-        else if (m.includes("TIDAK_ADA_INSERT")) pesan = "File tidak berisi statement INSERT untuk tabel transaksi_pelanggan_rt08 / transaksi_pelanggan_rt09.";
+        if (m.includes("IMPORT_KOSONG")) pesan = "File tidak berisi baris transaksi yang bisa dibaca (kedua tabel RT kosong di file).";
+        else if (m.includes("TIDAK_ADA_INSERT")) pesan = "File tidak berisi statement INSERT untuk tabel transaksi_pelanggan_rt08 / transaksi_pelanggan_rt09. Pastikan memilih file <b>.sql</b> hasil Export (bukan file lain).";
         else if (m.includes("SQL_ERR")) pesan = "Database menolak: " + m.replace("SQL_ERR: ", "").slice(0, 150);
         else pesan = pesanErrorDB(e);
         info.innerHTML = IK.x + " <b>Import gagal:</b> " + pesan;
         alert("Import gagal: " + pesan.replace(/<[^>]*>/g, ""));
     }
 
-    // Jalur .db: validasi header SQLite → muat sql.js → baca kedua tabel → tulis
-    // PESAN ERROR DIPERKAYA (bug v1.1: gagal .db di APK tidak bisa didiagnosis):
-    // - BUKAN_SQLITE:<size> — header 16 byte tidak cocok + ukuran terbaca
-    //   (ukuran 0 = file picker memberi file kosong, bukan db rusak)
-    // - DB_BACA_GAGAL:<pesan asli> — mesin SQLite menolak file
-    async function eksekusiImportDbBytes(bytes, info, namaFile) {
-        namaFile = namaFile || namaFileBackup("db");
-        if (!terlihatSqlite(bytes)) throw new Error("BUKAN_SQLITE:" + (bytes ? bytes.length : 0));
-        info.innerText = "Menyiapkan pustaka sql.js...";
-        const SQL = await muatSqlJs();
-        info.innerText = "Membaca isi " + namaFile + "...";
-        let daftarRTFile;
-        try {
-            daftarRTFile = bacaTabelDariDbFile(SQL, bytes);
-        } catch (e) {
-            throw new Error("DB_BACA_GAGAL: " + String((e && e.message) || e).slice(0, 200));
-        }
-        const hasil = await eksekusiImportDaftarRT(daftarRTFile, info);
-        selesaiImport(hasil, info);
-    }
-
-    // Jalur .sql lama (kompatibilitas): parse INSERT lalu route per tabel
-    // sesuai tag RT — baris rt09 tidak lagi masuk tabel rt08.
+    // Jalur .sql — SATU-SATUNYA jalur import: parse INSERT lalu route per
+    // tabel sesuai tag RT (rt08 / rt09; nama lama tanpa suffix = RT 08),
+    // baris rt09 tidak pernah masuk tabel rt08.
     async function eksekusiImportSqlTeks(teks, info, namaFile) {
         namaFile = namaFile || namaFileBackup("sql");
         info.innerText = "Memproses " + teks.length.toLocaleString('id-ID') + " byte...";
@@ -3175,11 +3114,11 @@
         selesaiImport(hasil, info);
     }
 
-    // SATU-SATUNYA PINTU IMPORT — file dipilih dari penyimpanan lewat
-    // file picker (di APK: Downloads / WhatsApp / Drive). .db = jalur
-    // utama; .sql/.txt lama tetap diterima (dideteksi otomatis dari isi
-    // file, bukan dari ekstensi, supaya file tanpa ekstensi pun tetap
-    // jalan). Tidak ada lagi "Import dari Folder" — tidak ada server.
+    // SATU-SATUNYA PINTU IMPORT — file .sql dipilih dari penyimpanan lewat
+    // file picker (di APK: Downloads / WhatsApp / Drive). Format .db sudah
+    // DIHAPUS 100% — backup, transfer ke website, dan pemulihan aplikasi
+    // Petugas semuanya lewat file .sql yang sama. Tidak ada lagi "Import
+    // dari Folder" — tidak ada server.
     // infoId: lokasi status — 'infoImport' (modal Backup) atau
     // 'infoImportAwal' (layar Import sekali di awal). Bila layar awal,
     // sukses import = tandai selesai + tutup layar (tidak muncul lagi).
@@ -3192,7 +3131,7 @@
         const lanjut = await tampilkanKonfirmasi({
             header: "Import File Backup",
             judul: 'Pulihkan data dari "' + file.name + '"?',
-            sub: "Isi file dibaca utuh (RT 08 + RT 09). Baris baru ditambah, yang sudah ada diperbarui; periode lain tidak disentuh. Import tidak menghapus data yang sudah ada — mulai dari nol? pakai Kosongkan Data dulu.",
+            sub: "Isi file .sql dibaca utuh (RT 08 + RT 09). Baris baru ditambah, yang sudah ada diperbarui; periode lain tidak disentuh. Setelah selesai, aplikasi mendarat di bulan berdata terbaru. Import tidak menghapus data yang sudah ada — mulai dari nol? pakai Kosongkan Data dulu.",
             ikon: "ganti",
             teksYa: "Ya, Import File",
             jenisYa: "biru",
@@ -3203,17 +3142,8 @@
         info.innerText = "Membaca " + file.name + "...";
         try {
             const buf = new Uint8Array(await file.arrayBuffer());
-            // Nama file berakhiran .db/.sqlite → WAJIB lewat jalur database:
-            // bila header SQLite tidak cocok, pesan errornya yang spesifik
-            // (termasuk ukuran terbaca) yang tampil — bukan pesan .sql yang
-            // menyesatkan. File lain tetap dideteksi dari ISI (bukan ekstensi).
-            const namaMiripDb = /\.(db|sqlite|sqlite3|db3)$/i.test(String(file.name || ""));
-            if (terlihatSqlite(buf) || namaMiripDb) {
-                await eksekusiImportDbBytes(buf, info, file.name);
-            } else {
-                const teks = new TextDecoder().decode(buf);
-                await eksekusiImportSqlTeks(teks, info, file.name);
-            }
+            const teks = new TextDecoder().decode(buf);
+            await eksekusiImportSqlTeks(teks, info, file.name);
             if (layarAwal) tandaiImportAwalSelesai(true);
         } catch (e) {
             tampilkanErrorImport(e, info);
