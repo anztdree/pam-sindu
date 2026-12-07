@@ -3038,6 +3038,28 @@
         return hasil;
     }
 
+    // Kunci periode TERBARU yang benar-benar berisi data dari barisan hasil
+    // baca file import (dipakai jalur .db dan jalur .sql sekaligus). Baris
+    // kerangka kosong (meter akhir 0, tanpa uang, belum bayar) diabaikan —
+    // aturan sama dengan susunPeriodeDariBaris — supaya bulan depan yang
+    // belum dikerjakan tidak ikut terbuka. Teks periode tak dikenal
+    // dilewati. null bila tidak ada satu pun baris berisi berperiode sah.
+    function kunciPeriodeTerbaruBerisi(daftarRTFile) {
+        let maks = null;
+        (daftarRTFile || []).forEach(rt => {
+            (rt.baris || []).forEach(r => {
+                if (!r || !r.periode) return;
+                const berisi = (parseFloat(r.meter_akhir) || 0) > 0 ||
+                    (parseFloat(r.cash) || 0) > 0 ||
+                    String(r.status || "") === "Sudah Bayar";
+                if (!berisi) return;
+                const k = parsePeriodeTeks(r.periode);
+                if (k !== null && (maks === null || k > maks)) maks = k;
+            });
+        });
+        return maks;
+    }
+
     // Tulis daftar per-RT hasil baca file ke database lokal (upsert per
     // periode). Kedua tabel RT SELALU ada di database lokal (dipastikan
     // saat aplikasi menyala), jadi tidak ada lagi tabel yang perlu dilewati.
@@ -3062,6 +3084,24 @@
                 const hasil = await dbUpsertPeriodeTabel(rt.tabel, periode, perPeriode[periode], null);
                 totalSisip += hasil.sisip; totalUbah += hasil.ubah;
             }
+        }
+
+        // SELARASKAN PENANDA BULAN KERJA DENGAN DATA HASIL IMPORT — perbaikan
+        // bug "setelah import muncul Agustus saja". Penanda pamBulanKerja
+        // tersimpan di localStorage PERANGKAT, sedangkan backup dibuat di
+        // perangkat lain yang bulan kerjanya sudah maju (mis. Desember).
+        // Import hanya memulihkan tabel SQLite; tanpa langkah ini
+        // periodeTerbuka() tetap di batas sejarah (Agustus 2026), aplikasi
+        // mendarat di Agustus dan bulan September–Desember terkunci dengan
+        // pesan "belum terbuka — Tutup Buku dulu". Kini penanda MAJU
+        // mengikuti bulan terbaru yang berisi data nyata di file import —
+        // hanya maju, tidak pernah mundur (device yang sudah lebih depan
+        // tidak disentuh); kerangka kosong tidak dihitung (aturan sama
+        // dengan susunPeriodeDariBaris) supaya bulan depan yang belum
+        // dikerjakan tetap tidak terbuka.
+        const maksBerisi = kunciPeriodeTerbaruBerisi(daftarRTFile);
+        if (maksBerisi !== null && maksBerisi > periodeTerbuka()) {
+            simpanBulanKerja(maksBerisi);
         }
         return { totalSisip, totalUbah, dilewati, totalFile };
     }
