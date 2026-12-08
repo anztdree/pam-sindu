@@ -509,12 +509,14 @@
         .tabel-limit th { background: #f1f5f9; font-weight: 800; color: var(--teks); }
         .tabel-limit td:nth-child(2), .tabel-limit td:nth-child(3) { white-space: nowrap; }
         .tabel-limit td.hampir-habis { color: #b91c1c; font-weight: 800; }
-        .limit-progress { margin: 0 0 12px; }
-        .limit-progress-teks { font-size: .8rem; color: var(--teks); margin: 0 0 6px; }
-        .limit-progress-teks span { color: #94a3b8; font-size: .7rem; }
-        .limit-progress-bar { height: 14px; border-radius: 8px; background: #e2e8f0; border: 1px solid #cbd5e1; overflow: hidden; }
-        .limit-progress-bar i { display: block; height: 100%; width: 0; background: var(--hijau); transition: width .4s ease; }
-        .limit-progress-bar i.hampir-habis { background: #dc2626; }
+        .limit-lista { margin: 0 0 12px; display: flex; flex-direction: column; gap: 11px; }
+        .limit-baris-atas { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0 0 4px; }
+        .limit-nama { font-size: .74rem; font-weight: 700; color: var(--teks); }
+        .limit-nilai { font-size: .7rem; color: #94a3b8; text-align: right; white-space: nowrap; }
+        .limit-nilai b { color: var(--teks); }
+        .limit-bar { height: 8px; border-radius: 6px; background: #e2e8f0; overflow: hidden; }
+        .limit-bar i { display: block; height: 100%; width: 0; background: var(--hijau); transition: width .4s ease; }
+        .limit-bar i.hampir-habis { background: #dc2626; }
     </style>
 </head>
 <body>
@@ -715,13 +717,10 @@
         
     </footer>
 
-    <!-- PROGRESS LIMIT PAKET GRATIS CLOUDFLARE — bagian paling bawah halaman -->
-    <section class="kartu-limit" id="kartuLimit" aria-label="Progress limit paket gratis Cloudflare">
+    <!-- PROGRESS 5 LIMIT PAKET GRATIS CLOUDFLARE — bagian paling bawah halaman -->
+    <section class="kartu-limit" id="kartuLimit" aria-label="Progress 5 limit paket gratis Cloudflare">
         <h3>Progress Limit Paket Gratis Cloudflare</h3>
-        <div class="limit-progress">
-            <div class="limit-progress-teks"><b id="limit-req">…</b> / 100.000 request <span id="limit-persen"></span></div>
-            <div class="limit-progress-bar"><i id="limit-isi"></i></div>
-        </div>
+        <div class="limit-lista" id="limitLista"><!-- 5 baris progress digenerate JS --></div>
         <div class="tabel-limit-wrap">
             <table class="tabel-limit">
                 <thead>
@@ -731,8 +730,8 @@
                     <tr><td>Request Workers</td><td>100.000 / hari</td><td id="limit-req2">…</td></tr>
                     <tr><td>Pembacaan KV</td><td>100.000 / hari</td><td id="limit-baca">…</td></tr>
                     <tr><td>Penulisan KV</td><td>1.000 / hari</td><td id="limit-tulis">…</td></tr>
-                    <tr><td>CPU per permintaan</td><td>maks 10 ms</td><td>aturan platform</td></tr>
-                    <tr><td>Penyimpanan KV</td><td>1 GB</td><td>&lt; 1 MB terpakai</td></tr>
+                    <tr><td>CPU per permintaan</td><td>maks 10 ms</td><td id="limit-cpu">…</td></tr>
+                    <tr><td>Penyimpanan KV</td><td>1 GB</td><td id="limit-storage">…</td></tr>
                 </tbody>
             </table>
         </div>
@@ -2128,49 +2127,78 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 
-<!-- ISI PROGRESS LIMIT PAKET GRATIS (angka REAL dari Cloudflare, tanpa tombol) -->
+<!-- ISI PROGRESS 5 LIMIT PAKET GRATIS (angka REAL dari Cloudflare, tanpa tombol) -->
 <script>
-    /* ---------- PROGRESS LIMIT PAKET GRATIS CLOUDFLARE ----------
-       Batas resmi: Workers Free 100.000 request/hari; KV Free 100.000 baca & 1.000 tulis/hari.
-       Angka request diambil worker LANGSUNG dari GraphQL Analytics Cloudflare
-       (pakai API key pemilik) — bukan hitungan sendiri. Realtime + polling 2 menit. */
-    function fmt1000(n) { return (parseInt(n, 10) || 0).toLocaleString("id-ID"); }
+    /* ---------- PROGRESS 5 LIMIT PAKET GRATIS CLOUDFLARE ----------
+       Semua angka diambil worker LANGSUNG dari GraphQL Analytics Cloudflare
+       (pakai API key pemilik, server-side): request + CPU P50, KV baca/tulis,
+       storage KV — bukan hitungan sendiri. Fallback meter per metrik bila
+       analytics gagal. Realtime + polling 2 menit. */
+    const METRIK_LIMIT = [
+        { id: "request",  nama: "Request Workers",    pakai: "lv-request",  bar: "lb-request",  sel: "limit-req2",    batas: 100000,     fmt: "int",  batasTeks: "100.000" },
+        { id: "kv_baca",  nama: "Pembacaan KV",       pakai: "lv-kv_baca",  bar: "lb-kv_baca",  sel: "limit-baca",    batas: 100000,     fmt: "int",  batasTeks: "100.000" },
+        { id: "kv_tulis", nama: "Penulisan KV",       pakai: "lv-kv_tulis", bar: "lb-kv_tulis", sel: "limit-tulis",   batas: 1000,       fmt: "int",  batasTeks: "1.000" },
+        { id: "cpu",      nama: "CPU per permintaan", pakai: "lv-cpu",      bar: "lb-cpu",      sel: "limit-cpu",     batas: 10000,      fmt: "ms",   batasTeks: "10 ms" },
+        { id: "storage",  nama: "Penyimpanan KV",     pakai: "lv-storage",  bar: "lb-storage",  sel: "limit-storage", batas: 1073741824, fmt: "byte", batasTeks: "1 GB" }
+    ];
 
-    function isiSelLimit(id, nilai) {
-        const el = document.getElementById(id);
-        if (el) el.textContent = fmt1000(nilai);
+    function fmt1000(n) { return (parseInt(n, 10) || 0).toLocaleString("id-ID"); }
+    function fmtPersen(p) { return "(" + p.toFixed(2).replace(".", ",") + "%)"; }
+
+    /* teks nilai sesuai satuan metrik (null = belum ada data) */
+    function teksNilai(m, v) {
+        if (v === null || v === undefined) return "…";
+        if (m.fmt === "int") return fmt1000(v);
+        if (m.fmt === "ms") return (v / 1000).toLocaleString("id-ID", { maximumFractionDigits: 2 }) + " ms";
+        const kb = v / 1024;
+        if (kb >= 1024) return (kb / 1024).toLocaleString("id-ID", { maximumFractionDigits: 2 }) + " MB";
+        return kb.toLocaleString("id-ID", { maximumFractionDigits: 1 }) + " KB";
     }
+
+    /* nilai mentah dari payload usage untuk metrik m (null = belum ada) */
+    function nilaiMetrik(p, m) {
+        if (m.fmt === "int") return typeof p.pakai[m.id] === "number" ? p.pakai[m.id] : null;
+        if (m.fmt === "ms") return typeof p.pakai.cpu_p50_us === "number" ? p.pakai.cpu_p50_us : null;
+        return typeof p.pakai.kv_storage_b === "number" ? p.pakai.kv_storage_b : null;
+    }
+
+    /* bangun 5 baris progress sekali saat halaman dibuka */
+    (function bangunDaftarLimit() {
+        const wadah = document.getElementById("limitLista");
+        if (!wadah) return;
+        wadah.innerHTML = METRIK_LIMIT.map((m) =>
+            '<div class="limit-baris">' +
+            '<div class="limit-baris-atas"><span class="limit-nama">' + m.nama + '</span>' +
+            '<span class="limit-nilai" id="' + m.pakai + '">… / ' + m.batasTeks + '</span></div>' +
+            '<div class="limit-bar"><i id="' + m.bar + '"></i></div></div>'
+        ).join("");
+    })();
 
     function terapkanLimitJson(p) {
         if (!p || !p.pakai || !p.batas) return;
-        // progress bar utama: request workers vs 100.000/hari
-        const batasReq = p.batas.request || 100000;
-        const persen = Math.min(100, (p.pakai.request / batasReq) * 100);
-        isiSelLimit("limit-req", p.pakai.request);
-        const bar = document.getElementById("limit-isi");
-        if (bar) {
-            bar.style.width = (p.pakai.request > 0 ? Math.max(persen, 0.5) : 0) + "%";
-            bar.className = persen >= 90 ? "hampir-habis" : "";
+        for (const m of METRIK_LIMIT) {
+            const v = nilaiMetrik(p, m);
+            const elNilai = document.getElementById(m.pakai);
+            if (elNilai) {
+                elNilai.innerHTML = "<b>" + teksNilai(m, v) + "</b> / " + m.batasTeks +
+                    (v === null ? "" : " <i>" + fmtPersen(Math.min(100, (v / m.batas) * 100)) + "</i>");
+            }
+            const elBar = document.getElementById(m.bar);
+            if (elBar) {
+                const persen = v === null ? 0 : Math.min(100, (v / m.batas) * 100);
+                elBar.style.width = (v > 0 ? Math.max(persen, 0.5) : 0) + "%";
+                elBar.className = persen >= 90 ? "hampir-habis" : "";
+            }
+            const sel = document.getElementById(m.sel);
+            if (sel && v !== null) sel.textContent = teksNilai(m, v);
         }
-        const pr = document.getElementById("limit-persen");
-        if (pr) pr.textContent = "(" + persen.toFixed(2).replace(".", ",") + "%)";
-        // sel tabel
-        isiSelLimit("limit-req2", p.pakai.request);
-        isiSelLimit("limit-baca", p.pakai.kv_baca);
-        isiSelLimit("limit-tulis", p.pakai.kv_tulis);
-        // sel merah kalau limit sudah terpakai >= 90%
-        const tandai = (id, pk, bt) => {
-            const el = document.getElementById(id);
-            if (el) el.className = bt > 0 && pk / bt >= 0.9 ? "hampir-habis" : "";
-        };
-        tandai("limit-req2", p.pakai.request, p.batas.request);
-        tandai("limit-baca", p.pakai.kv_baca, p.batas.kv_baca);
-        tandai("limit-tulis", p.pakai.kv_tulis, p.batas.kv_tulis);
     }
 
     function tetapkanPakaiDariHeader(nilaiHeader) {
         const m = /^(\d+)\/(\d+)$/.exec(String(nilaiHeader || ""));
-        if (m) isiSelLimit("limit-req", m[1]);
+        if (!m) return;
+        const el = document.getElementById("lv-request");
+        if (el) el.innerHTML = "<b>" + fmt1000(m[1]) + "</b> / 100.000";
     }
 
     async function muatPakai() {
