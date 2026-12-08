@@ -500,22 +500,36 @@
         button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--biru-terang); outline-offset: 2px; }
         @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
-        /* ===== METER PEMAKAIAN VERSI GRATIS (bar tetap paling bawah) ===== */
+        /* ===== METER PEMAKAIAN VERSI GRATIS (bar tetap paling bawah, ketuk = penjelasan) ===== */
         #meterPakai {
             position: fixed; left: 0; right: 0; bottom: 0; z-index: 250;
-            display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
+            display: flex; align-items: center; justify-content: center; gap: 6px 8px; flex-wrap: wrap;
             background: #0b2447; color: #dbe7ff;
             padding: 6px 12px calc(6px + env(safe-area-inset-bottom, 0px));
-            font-size: .72rem; font-weight: 700; letter-spacing: .2px;
+            font-size: .7rem; font-weight: 700; letter-spacing: .2px;
             box-shadow: 0 -4px 14px rgba(2,32,71,.25);
+            cursor: pointer; text-align: center;
         }
         #meterPakai .meter-label { background: rgba(255,255,255,.14); border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
-        #meterPakai .meter-bar { width: 150px; max-width: 34vw; height: 6px; border-radius: 4px; background: rgba(255,255,255,.18); overflow: hidden; flex: 0 0 auto; }
+        #meterPakai .meter-bar { flex: 0 1 150px; min-width: 80px; height: 6px; border-radius: 4px; background: rgba(255,255,255,.18); overflow: hidden; }
         #meterPakai .meter-bar i { display: block; height: 100%; width: 0; background: #34d399; transition: width .4s ease; }
         #meterPakai .meter-bar i.kuning { background: #fbbf24; }
         #meterPakai .meter-bar i.merah { background: #f87171; }
-        #meterPakai .meter-teks { white-space: nowrap; }
-        body { padding-bottom: calc(32px + env(safe-area-inset-bottom, 0px)); }
+        #meterPakai .meter-teks { overflow-wrap: anywhere; }
+        #meterPakai .meter-info { width: 15px; height: 15px; border-radius: 50%; background: rgba(255,255,255,.22);
+            display: inline-flex; align-items: center; justify-content: center; font-size: .62rem; flex: 0 0 auto; }
+        /* popup penjelasan kuota (muncul di atas bar) */
+        #meterPop { position: fixed; left: 12px; right: 12px; bottom: calc(46px + env(safe-area-inset-bottom, 0px));
+            background: #fff; color: var(--teks); border-radius: 14px; padding: 14px 16px;
+            font-size: .78rem; font-weight: 500; line-height: 1.7; z-index: 290;
+            box-shadow: 0 16px 40px rgba(2,32,71,.35); display: none; max-width: 520px; margin: 0 auto; }
+        #meterPop.buka { display: block; }
+        #meterPop h4 { margin: 0 0 6px; font-size: .84rem; font-weight: 800; }
+        #meterPop ul { margin: 6px 0 10px; padding-left: 18px; }
+        #meterPop li { margin: 2px 0; }
+        #meterPop .tutup-pop { width: 100%; background: var(--hijau); color: #fff; border: 0; border-radius: 10px;
+            padding: 8px 14px; font-weight: 800; font-size: .78rem; }
+        body { padding-bottom: calc(36px + env(safe-area-inset-bottom, 0px)); }
     </style>
 </head>
 <body>
@@ -2106,11 +2120,23 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 
-<!-- METER PEMAKAIAN VERSI GRATIS — bar tetap paling bawah -->
-<div id="meterPakai" role="status" aria-live="polite">
-    <span class="meter-label">Versi Gratis</span>
+<!-- METER PEMAKAIAN VERSI GRATIS — bar tetap paling bawah (ketuk untuk penjelasan) -->
+<div id="meterPakai" role="status" aria-live="polite" title="Kuota paket gratis: 100.000 akses per hari, reset jam 07.00 WIB — ketuk untuk penjelasan">
+    <span class="meter-label">Paket Gratis</span>
     <span class="meter-bar"><i id="meterIsi"></i></span>
-    <span id="meterTeks" class="meter-teks">Pemakaian hari ini: memuat…</span>
+    <span id="meterTeks" class="meter-teks">Kuota hari ini: memuat…</span>
+    <span class="meter-info" aria-hidden="true">?</span>
+</div>
+<div id="meterPop" role="dialog" aria-label="Penjelasan kuota paket gratis">
+    <h4>Kenapa ada angka ini?</h4>
+    Situs ini berjalan di <b>paket hosting gratis Cloudflare</b>. Kuotanya <b>100.000 akses per hari</b> —
+    setiap kali halaman dibuka atau data dimuat, dihitung 1 akses. Angka ini dihitung langsung oleh server (realtime).
+    <ul>
+        <li>Reset otomatis <b>tiap pagi jam 07.00 WIB</b>.</li>
+        <li>Untuk skala RT 08 &amp; RT 09, kuota ini sangat longgar.</li>
+        <li>Kalaupun kuota habis, <b>data tetap aman tersimpan</b> — situs bisa dibuka lagi setelah reset besok pagi.</li>
+    </ul>
+    <button type="button" class="tutup-pop">Mengerti</button>
 </div>
 <script>
     /* ---------- METER PEMAKAIAN VERSI GRATIS ----------
@@ -2127,7 +2153,8 @@
         const pakai = Math.max(0, parseInt(terpakai, 10) || 0);
         const persen = Math.min(100, (pakai / batas) * 100);
         document.getElementById("meterTeks").textContent =
-            "Pemakaian hari ini: " + fmt1000(pakai) + " / " + fmt1000(batas) + " request";
+            "Kuota hari ini: " + fmt1000(pakai) + " dari " + fmt1000(batas) + " akses" +
+            (persen >= 90 ? " · hampir habis!" : "");
         const isi = document.getElementById("meterIsi");
         isi.style.width = (pakai > 0 && persen < 1 ? 1 : persen) + "%";
         isi.className = persen >= 90 ? "merah" : (persen >= 70 ? "kuning" : "");
@@ -2145,7 +2172,26 @@
             if (!res.ok) return;
             const json = await res.json();
             if (json && json.status === "success") tetapkanPakai(json.terpakai, json.limit);
-        } catch (e) { /* meter offline: biarkan angka terakhir */ }
+        } catch (e) {
+            // meter gagal dimuat → tetap tampilkan batas kuota, tanpa angka realtime
+            const el = document.getElementById("meterPakai");
+            if (el && !el.classList.contains("siap")) {
+                document.getElementById("meterTeks").textContent = "Kuota paket gratis: 100.000 akses/hari";
+            }
+        }
+    }
+
+    /* Penjelasan kuota: ketuk bar mana pun → popup; tutup via tombol / ketuk di luar */
+    const meterEl = document.getElementById("meterPakai");
+    const popEl = document.getElementById("meterPop");
+    if (meterEl && popEl) {
+        meterEl.addEventListener("click", () => popEl.classList.toggle("buka"));
+        popEl.querySelector(".tutup-pop").addEventListener("click", () => popEl.classList.remove("buka"));
+        document.addEventListener("click", (ev) => {
+            if (popEl.classList.contains("buka") && !popEl.contains(ev.target) && !meterEl.contains(ev.target)) {
+                popEl.classList.remove("buka");
+            }
+        });
     }
 
     setInterval(() => { if (document.visibilityState === "visible") muatPakai(); }, 120000);
