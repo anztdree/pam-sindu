@@ -2174,6 +2174,9 @@
         ).join("");
     })();
 
+    /* penanda: usage penuh (analytics) sudah diterapkan → header meter tidak menimpanya */
+    let usagePenuhMasuk = false;
+
     function terapkanLimitJson(p) {
         if (!p || !p.pakai || !p.batas) return;
         for (const m of METRIK_LIMIT) {
@@ -2192,9 +2195,11 @@
             const sel = document.getElementById(m.sel);
             if (sel && v !== null) sel.textContent = teksNilai(m, v);
         }
+        usagePenuhMasuk = true;
     }
 
     function tetapkanPakaiDariHeader(nilaiHeader) {
+        if (usagePenuhMasuk) return; // jangan timpa angka analytics dengan meter header
         const m = /^(\d+)\/(\d+)$/.exec(String(nilaiHeader || ""));
         if (!m) return;
         const el = document.getElementById("lv-request");
