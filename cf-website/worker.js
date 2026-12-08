@@ -103,8 +103,23 @@ async function bacaTabel(env, rt) {
     const teks = await res.text();
     return teks.trim() ? JSON.parse(teks) : {};
 }
+async function buatBucket(env) {
+    const url = `${env.R2_EP}/${env.R2_BUCKET}`;
+    const ttd = await tandaTanganR2({ method: "PUT", url, ak: env.R2_AK, sk: env.R2_SK });
+    const res = await fetch(url, {
+        method: "PUT",
+        headers: { "Authorization": ttd.authorization, "x-amz-content-sha256": ttd.payloadHash, "x-amz-date": ttd.amzDate }
+    });
+    // 200 = bucket dibuat; 409 = sudah ada; keduanya berarti siap dipakai
+    if (!res.ok && res.status !== 409) throw new Error("R2 CreateBucket gagal: HTTP " + res.status);
+}
 async function simpanTabel(env, rt, obj) {
-    const res = await r2(env, "PUT", `rt${rt}.json`, JSON.stringify(obj));
+    const key = `rt${rt}.json`;
+    let res = await r2(env, "PUT", key, JSON.stringify(obj));
+    if (!res.ok && res.status === 404) {
+        await buatBucket(env); // bucket belum ada → dibuat otomatis sekali
+        res = await r2(env, "PUT", key, JSON.stringify(obj));
+    }
     if (!res.ok) throw new Error("R2 PUT gagal: HTTP " + res.status);
 }
 
