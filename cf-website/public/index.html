@@ -481,7 +481,7 @@
 
         /* ===== TOAST ===== */
         .toast-wrap {
-            position: fixed; left: 0; right: 0; bottom: calc(44px + env(safe-area-inset-bottom, 0px));
+            position: fixed; left: 0; right: 0; bottom: calc(18px + env(safe-area-inset-bottom, 0px));
             display: flex; flex-direction: column; align-items: center; gap: 8px; z-index: 300;
             pointer-events: none; padding: 0 16px;
         }
@@ -500,36 +500,16 @@
         button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--biru-terang); outline-offset: 2px; }
         @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
-        /* ===== METER PEMAKAIAN VERSI GRATIS (bar tetap paling bawah, ketuk = penjelasan) ===== */
-        #meterPakai {
-            position: fixed; left: 0; right: 0; bottom: 0; z-index: 250;
-            display: flex; align-items: center; justify-content: center; gap: 6px 8px; flex-wrap: wrap;
-            background: #0b2447; color: #dbe7ff;
-            padding: 6px 12px calc(6px + env(safe-area-inset-bottom, 0px));
-            font-size: .7rem; font-weight: 700; letter-spacing: .2px;
-            box-shadow: 0 -4px 14px rgba(2,32,71,.25);
-            cursor: pointer; text-align: center;
-        }
-        #meterPakai .meter-label { background: rgba(255,255,255,.14); border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
-        #meterPakai .meter-bar { flex: 0 1 150px; min-width: 80px; height: 6px; border-radius: 4px; background: rgba(255,255,255,.18); overflow: hidden; }
-        #meterPakai .meter-bar i { display: block; height: 100%; width: 0; background: #34d399; transition: width .4s ease; }
-        #meterPakai .meter-bar i.kuning { background: #fbbf24; }
-        #meterPakai .meter-bar i.merah { background: #f87171; }
-        #meterPakai .meter-teks { overflow-wrap: anywhere; }
-        #meterPakai .meter-info { width: 15px; height: 15px; border-radius: 50%; background: rgba(255,255,255,.22);
-            display: inline-flex; align-items: center; justify-content: center; font-size: .62rem; flex: 0 0 auto; }
-        /* popup penjelasan kuota (muncul di atas bar) */
-        #meterPop { position: fixed; left: 12px; right: 12px; bottom: calc(46px + env(safe-area-inset-bottom, 0px));
-            background: #fff; color: var(--teks); border-radius: 14px; padding: 14px 16px;
-            font-size: .78rem; font-weight: 500; line-height: 1.7; z-index: 290;
-            box-shadow: 0 16px 40px rgba(2,32,71,.35); display: none; max-width: 520px; margin: 0 auto; }
-        #meterPop.buka { display: block; }
-        #meterPop h4 { margin: 0 0 6px; font-size: .84rem; font-weight: 800; }
-        #meterPop ul { margin: 6px 0 10px; padding-left: 18px; }
-        #meterPop li { margin: 2px 0; }
-        #meterPop .tutup-pop { width: 100%; background: var(--hijau); color: #fff; border: 0; border-radius: 10px;
-            padding: 8px 14px; font-weight: 800; font-size: .78rem; }
-        body { padding-bottom: calc(54px + env(safe-area-inset-bottom, 0px)); }
+        /* ===== TABEL LIMIT PAKET GRATIS CLOUDFLARE (bagian halaman, paling bawah) ===== */
+        .kartu-limit { margin-top: 14px; background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px; }
+        .kartu-limit h3 { margin: 0 0 10px; font-size: .92rem; font-weight: 800; color: var(--teks); }
+        .tabel-limit-wrap { overflow-x: auto; }
+        .tabel-limit { width: 100%; border-collapse: collapse; font-size: .74rem; min-width: 330px; }
+        .tabel-limit th, .tabel-limit td { border: 1px solid #e2e8f0; padding: 7px 10px; text-align: left; vertical-align: top; }
+        .tabel-limit th { background: #f1f5f9; font-weight: 800; color: var(--teks); }
+        .tabel-limit td:nth-child(2), .tabel-limit td:nth-child(3) { white-space: nowrap; }
+        .tabel-limit td.hampir-habis { color: #b91c1c; font-weight: 800; }
+        .ket-limit { margin: 10px 0 0; font-size: .66rem; color: #94a3b8; line-height: 1.7; text-align: left; }
     </style>
 </head>
 <body>
@@ -729,6 +709,29 @@
         BPSPAMS TIRTA MAKMUR &bull; <span id="footerRT">SINDUHARJO 08/04</span><br>
         
     </footer>
+
+    <!-- LIMIT PAKET GRATIS CLOUDFLARE — tabel lengkap, bagian paling bawah halaman -->
+    <section class="kartu-limit" id="kartuLimit" aria-label="Limit paket gratis Cloudflare">
+        <h3>Limit Paket Gratis Cloudflare</h3>
+        <div class="tabel-limit-wrap">
+            <table class="tabel-limit">
+                <thead>
+                    <tr><th>Limit</th><th>Batas</th><th>Terpakai hari ini</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>Request Workers</td><td>100.000 / hari</td><td id="limit-req">…</td></tr>
+                    <tr><td>Pembacaan KV</td><td>100.000 / hari</td><td id="limit-baca">…</td></tr>
+                    <tr><td>Penulisan KV</td><td>1.000 / hari</td><td id="limit-tulis">…</td></tr>
+                    <tr><td>CPU per permintaan</td><td>maks 10 ms</td><td>aturan platform</td></tr>
+                    <tr><td>Penyimpanan KV</td><td>1 GB</td><td>&lt; 1 MB terpakai</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="ket-limit">Angka limit resmi dari dokumentasi Cloudflare (paket Workers Free); angka terpakai dihitung
+        langsung oleh server ini dan ter-update otomatis. Reset tiap pagi <b>jam 07.00 WIB</b> — kalau kuota request
+        habis, Cloudflare menampilkan Error 1027 sampai reset, <b>data tetap aman tersimpan</b>.
+        Sumber: developers.cloudflare.com/workers/platform/limits &middot; developers.cloudflare.com/kv/platform/limits</p>
+    </section>
 </div>
 
 <!-- MODAL RINCIAN (BACA SAJA) -->
@@ -2120,65 +2123,38 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 
-<!-- METER LIMIT PAKET GRATIS — bar tetap paling bawah (ketuk untuk daftar lengkap) -->
-<div id="meterPakai" role="status" aria-live="polite" title="Limit paket gratis Cloudflare — ketuk untuk daftar lengkapnya">
-    <span class="meter-label">Limit Cloudflare Gratis</span>
-    <span class="meter-bar"><i id="meterIsi"></i></span>
-    <span id="meterTeks" class="meter-teks">Request hari ini: memuat…</span>
-    <span class="meter-info" aria-hidden="true">?</span>
-</div>
-<div id="meterPop" role="dialog" aria-label="Daftar limit paket gratis Cloudflare">
-    <h4>Limit Paket Gratis Cloudflare</h4>
-    <p style="margin:4px 0 8px;">Angka limit di bawah ini <b>resmi dari dokumentasi Cloudflare</b> (paket Workers Free).
-    Angka terpakai dihitung langsung oleh server ini (realtime), reset tiap pagi <b>jam 07.00 WIB</b>.</p>
-    <ul>
-        <li><b>Request Workers:</b> <span id="mL-request">…</span> / <b>100.000 per hari</b></li>
-        <li><b>Pembacaan KV:</b> <span id="mL-kv_baca">…</span> / <b>100.000 per hari</b></li>
-        <li><b>Penulisan KV:</b> <span id="mL-kv_tulis">…</span> / <b>1.000 per hari</b></li>
-        <li><b>CPU per permintaan:</b> maks 10 ms (aturan platform)</li>
-        <li><b>Penyimpanan KV:</b> terpakai &lt; 1 MB dari 1 GB</li>
-    </ul>
-    <p style="margin:8px 0 10px;">Kalau kuota request habis, Cloudflare menampilkan <b>Error 1027</b> sampai jam reset —
-    <b>data tetap aman tersimpan</b>.<br>Sumber: developers.cloudflare.com/workers/platform/limits ·
-    developers.cloudflare.com/kv/platform/limits</p>
-    <button type="button" class="tutup-pop">Mengerti</button>
-</div>
+<!-- ISI TABEL LIMIT PAKET GRATIS (angka realtime, tanpa tombol) -->
 <script>
-    /* ---------- METER LIMIT PAKET GRATIS CLOUDFLARE ----------
+    /* ---------- TABEL LIMIT PAKET GRATIS CLOUDFLARE ----------
        Angka limit = resmi dari developers.cloudflare.com
        (Workers Free: 100.000 request/hari; KV Free: 100.000 baca & 1.000 tulis/hari).
        Realtime: diambil dari header tiap respons API + polling 2 menit. */
-    const LIMIT_HARIAN_METER = 100000;
     function fmt1000(n) { return (parseInt(n, 10) || 0).toLocaleString("id-ID"); }
 
-    function tetapkanPakai(terpakai, limit) {
-        const el = document.getElementById("meterPakai");
-        if (!el) return;
-        const batas = parseInt(limit, 10) || LIMIT_HARIAN_METER;
-        const pakai = Math.max(0, parseInt(terpakai, 10) || 0);
-        const persen = Math.min(100, (pakai / batas) * 100);
-        document.getElementById("meterTeks").textContent =
-            "Request hari ini: " + fmt1000(pakai) + " / " + fmt1000(batas) +
-            (persen >= 90 ? " · hampir habis!" : "");
-        const isi = document.getElementById("meterIsi");
-        isi.style.width = (pakai > 0 && persen < 1 ? 1 : persen) + "%";
-        isi.className = persen >= 90 ? "merah" : (persen >= 70 ? "kuning" : "");
-        el.classList.add("siap");
+    function isiSelLimit(id, nilai) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = fmt1000(nilai);
     }
 
-    /* isi bar + daftar limit di popup dari payload {pakai:{...}, batas:{...}} */
-    function tetapkanPakaiJson(p) {
-        if (!p || !p.pakai) return;
-        tetapkanPakai(p.pakai.request, p.batas && p.batas.request);
-        const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = fmt1000(v); };
-        set("mL-request", p.pakai.request);
-        set("mL-kv_baca", p.pakai.kv_baca);
-        set("mL-kv_tulis", p.pakai.kv_tulis);
+    function terapkanLimitJson(p) {
+        if (!p || !p.pakai || !p.batas) return;
+        isiSelLimit("limit-req", p.pakai.request);
+        isiSelLimit("limit-baca", p.pakai.kv_baca);
+        isiSelLimit("limit-tulis", p.pakai.kv_tulis);
+        // tandai merah kalau ada limit yang sudah terpakai >= 90%
+        const hampir = (p, b) => b > 0 && p / b >= 0.9;
+        const tandai = (id, p, b) => {
+            const el = document.getElementById(id);
+            if (el) el.className = hampir(p, b) ? "hampir-habis" : "";
+        };
+        tandai("limit-req", p.pakai.request, p.batas.request);
+        tandai("limit-baca", p.pakai.kv_baca, p.batas.kv_baca);
+        tandai("limit-tulis", p.pakai.kv_tulis, p.batas.kv_tulis);
     }
 
     function tetapkanPakaiDariHeader(nilaiHeader) {
         const m = /^(\d+)\/(\d+)$/.exec(String(nilaiHeader || ""));
-        if (m) tetapkanPakai(parseInt(m[1], 10), parseInt(m[2], 10));
+        if (m) isiSelLimit("limit-req", m[1]);
     }
 
     async function muatPakai() {
@@ -2186,27 +2162,8 @@
             const res = await fetch("api.php?action=usage&v=" + Date.now());
             if (!res.ok) return;
             const json = await res.json();
-            if (json && json.status === "success") tetapkanPakaiJson(json);
-        } catch (e) {
-            // meter gagal dimuat → tetap tampilkan limit resminya, tanpa angka realtime
-            const el = document.getElementById("meterPakai");
-            if (el && !el.classList.contains("siap")) {
-                document.getElementById("meterTeks").textContent = "Limit gratis: 100.000 request/hari";
-            }
-        }
-    }
-
-    /* Penjelasan kuota: ketuk bar mana pun → popup; tutup via tombol / ketuk di luar */
-    const meterEl = document.getElementById("meterPakai");
-    const popEl = document.getElementById("meterPop");
-    if (meterEl && popEl) {
-        meterEl.addEventListener("click", () => popEl.classList.toggle("buka"));
-        popEl.querySelector(".tutup-pop").addEventListener("click", () => popEl.classList.remove("buka"));
-        document.addEventListener("click", (ev) => {
-            if (popEl.classList.contains("buka") && !popEl.contains(ev.target) && !meterEl.contains(ev.target)) {
-                popEl.classList.remove("buka");
-            }
-        });
+            if (json && json.status === "success") terapkanLimitJson(json);
+        } catch (e) { /* biarkan nilai terakhir */ }
     }
 
     setInterval(() => { if (document.visibilityState === "visible") muatPakai(); }, 120000);
