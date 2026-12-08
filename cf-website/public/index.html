@@ -509,7 +509,12 @@
         .tabel-limit th { background: #f1f5f9; font-weight: 800; color: var(--teks); }
         .tabel-limit td:nth-child(2), .tabel-limit td:nth-child(3) { white-space: nowrap; }
         .tabel-limit td.hampir-habis { color: #b91c1c; font-weight: 800; }
-        .ket-limit { margin: 10px 0 0; font-size: .66rem; color: #94a3b8; line-height: 1.7; text-align: left; }
+        .limit-progress { margin: 0 0 12px; }
+        .limit-progress-teks { font-size: .8rem; color: var(--teks); margin: 0 0 6px; }
+        .limit-progress-teks span { color: #94a3b8; font-size: .7rem; }
+        .limit-progress-bar { height: 14px; border-radius: 8px; background: #e2e8f0; border: 1px solid #cbd5e1; overflow: hidden; }
+        .limit-progress-bar i { display: block; height: 100%; width: 0; background: var(--hijau); transition: width .4s ease; }
+        .limit-progress-bar i.hampir-habis { background: #dc2626; }
     </style>
 </head>
 <body>
@@ -710,16 +715,20 @@
         
     </footer>
 
-    <!-- LIMIT PAKET GRATIS CLOUDFLARE — tabel lengkap, bagian paling bawah halaman -->
-    <section class="kartu-limit" id="kartuLimit" aria-label="Limit paket gratis Cloudflare">
-        <h3>Limit Paket Gratis Cloudflare</h3>
+    <!-- PROGRESS LIMIT PAKET GRATIS CLOUDFLARE — bagian paling bawah halaman -->
+    <section class="kartu-limit" id="kartuLimit" aria-label="Progress limit paket gratis Cloudflare">
+        <h3>Progress Limit Paket Gratis Cloudflare</h3>
+        <div class="limit-progress">
+            <div class="limit-progress-teks"><b id="limit-req">…</b> / 100.000 request <span id="limit-persen"></span></div>
+            <div class="limit-progress-bar"><i id="limit-isi"></i></div>
+        </div>
         <div class="tabel-limit-wrap">
             <table class="tabel-limit">
                 <thead>
                     <tr><th>Limit</th><th>Batas</th><th>Terpakai hari ini</th></tr>
                 </thead>
                 <tbody>
-                    <tr><td>Request Workers</td><td>100.000 / hari</td><td id="limit-req">…</td></tr>
+                    <tr><td>Request Workers</td><td>100.000 / hari</td><td id="limit-req2">…</td></tr>
                     <tr><td>Pembacaan KV</td><td>100.000 / hari</td><td id="limit-baca">…</td></tr>
                     <tr><td>Penulisan KV</td><td>1.000 / hari</td><td id="limit-tulis">…</td></tr>
                     <tr><td>CPU per permintaan</td><td>maks 10 ms</td><td>aturan platform</td></tr>
@@ -727,10 +736,6 @@
                 </tbody>
             </table>
         </div>
-        <p class="ket-limit">Angka limit resmi dari dokumentasi Cloudflare (paket Workers Free); angka terpakai dihitung
-        langsung oleh server ini dan ter-update otomatis. Reset tiap pagi <b>jam 07.00 WIB</b> — kalau kuota request
-        habis, Cloudflare menampilkan Error 1027 sampai reset, <b>data tetap aman tersimpan</b>.
-        Sumber: developers.cloudflare.com/workers/platform/limits &middot; developers.cloudflare.com/kv/platform/limits</p>
     </section>
 </div>
 
@@ -2123,12 +2128,12 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 
-<!-- ISI TABEL LIMIT PAKET GRATIS (angka realtime, tanpa tombol) -->
+<!-- ISI PROGRESS LIMIT PAKET GRATIS (angka REAL dari Cloudflare, tanpa tombol) -->
 <script>
-    /* ---------- TABEL LIMIT PAKET GRATIS CLOUDFLARE ----------
-       Angka limit = resmi dari developers.cloudflare.com
-       (Workers Free: 100.000 request/hari; KV Free: 100.000 baca & 1.000 tulis/hari).
-       Realtime: diambil dari header tiap respons API + polling 2 menit. */
+    /* ---------- PROGRESS LIMIT PAKET GRATIS CLOUDFLARE ----------
+       Batas resmi: Workers Free 100.000 request/hari; KV Free 100.000 baca & 1.000 tulis/hari.
+       Angka request diambil worker LANGSUNG dari GraphQL Analytics Cloudflare
+       (pakai API key pemilik) — bukan hitungan sendiri. Realtime + polling 2 menit. */
     function fmt1000(n) { return (parseInt(n, 10) || 0).toLocaleString("id-ID"); }
 
     function isiSelLimit(id, nilai) {
@@ -2138,16 +2143,27 @@
 
     function terapkanLimitJson(p) {
         if (!p || !p.pakai || !p.batas) return;
+        // progress bar utama: request workers vs 100.000/hari
+        const batasReq = p.batas.request || 100000;
+        const persen = Math.min(100, (p.pakai.request / batasReq) * 100);
         isiSelLimit("limit-req", p.pakai.request);
+        const bar = document.getElementById("limit-isi");
+        if (bar) {
+            bar.style.width = (p.pakai.request > 0 ? Math.max(persen, 0.5) : 0) + "%";
+            bar.className = persen >= 90 ? "hampir-habis" : "";
+        }
+        const pr = document.getElementById("limit-persen");
+        if (pr) pr.textContent = "(" + persen.toFixed(2).replace(".", ",") + "%)";
+        // sel tabel
+        isiSelLimit("limit-req2", p.pakai.request);
         isiSelLimit("limit-baca", p.pakai.kv_baca);
         isiSelLimit("limit-tulis", p.pakai.kv_tulis);
-        // tandai merah kalau ada limit yang sudah terpakai >= 90%
-        const hampir = (p, b) => b > 0 && p / b >= 0.9;
-        const tandai = (id, p, b) => {
+        // sel merah kalau limit sudah terpakai >= 90%
+        const tandai = (id, pk, bt) => {
             const el = document.getElementById(id);
-            if (el) el.className = hampir(p, b) ? "hampir-habis" : "";
+            if (el) el.className = bt > 0 && pk / bt >= 0.9 ? "hampir-habis" : "";
         };
-        tandai("limit-req", p.pakai.request, p.batas.request);
+        tandai("limit-req2", p.pakai.request, p.batas.request);
         tandai("limit-baca", p.pakai.kv_baca, p.batas.kv_baca);
         tandai("limit-tulis", p.pakai.kv_tulis, p.batas.kv_tulis);
     }
