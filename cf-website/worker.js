@@ -43,9 +43,10 @@ async function meterCatat(env) {
         if (pakaiTgl !== tgl) { pakaiTgl = tgl; pakaiMem = 0; pakaiFlushTerakhir = 0; pakaiDasar = null; }
         if (pakaiDasar === null) pakaiDasar = await bacaPakai(env, tgl);
         pakaiMem++;
-        // Hemat kuota KV (free: 1.000 write/hari): flush per 100 request,
-        // atau per 5 menit bila sudah >= 10 request (isolate bisa mati kapan saja).
-        const saatnyaFlush = pakaiMem >= 100 || (pakaiMem >= 10 && Date.now() - pakaiFlushTerakhir > 300000);
+        // Hemat kuota KV (free: 1.000 write/hari) tapi tetap akurat di trafik kecil:
+        // total harian < 5.000 → flush per 3 request; di atas itu → per 100 request.
+        const ambang = (pakaiDasar || 0) < 5000 ? 3 : 100;
+        const saatnyaFlush = pakaiMem >= ambang || (pakaiMem >= 1 && Date.now() - pakaiFlushTerakhir > 300000);
         if (saatnyaFlush) {
             await env.KV.put(`pakai:${tgl}`, String(pakaiDasar + pakaiMem), { expirationTtl: 172800 });
             pakaiDasar += pakaiMem;
