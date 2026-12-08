@@ -2120,28 +2120,33 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 
-<!-- METER PEMAKAIAN VERSI GRATIS — bar tetap paling bawah (ketuk untuk penjelasan) -->
-<div id="meterPakai" role="status" aria-live="polite" title="Kuota paket gratis: 100.000 akses per hari, reset jam 07.00 WIB — ketuk untuk penjelasan">
-    <span class="meter-label">Paket Gratis</span>
+<!-- METER LIMIT PAKET GRATIS — bar tetap paling bawah (ketuk untuk daftar lengkap) -->
+<div id="meterPakai" role="status" aria-live="polite" title="Limit paket gratis Cloudflare — ketuk untuk daftar lengkapnya">
+    <span class="meter-label">Limit Cloudflare Gratis</span>
     <span class="meter-bar"><i id="meterIsi"></i></span>
-    <span id="meterTeks" class="meter-teks">Kuota hari ini: memuat…</span>
+    <span id="meterTeks" class="meter-teks">Request hari ini: memuat…</span>
     <span class="meter-info" aria-hidden="true">?</span>
 </div>
-<div id="meterPop" role="dialog" aria-label="Penjelasan kuota paket gratis">
-    <h4>Kenapa ada angka ini?</h4>
-    Situs ini berjalan di <b>paket hosting gratis Cloudflare</b>. Kuotanya <b>100.000 akses per hari</b> —
-    setiap kali halaman dibuka atau data dimuat, dihitung 1 akses. Angka ini dihitung langsung oleh server (realtime).
+<div id="meterPop" role="dialog" aria-label="Daftar limit paket gratis Cloudflare">
+    <h4>Limit Paket Gratis Cloudflare</h4>
+    <p style="margin:4px 0 8px;">Angka limit di bawah ini <b>resmi dari dokumentasi Cloudflare</b> (paket Workers Free).
+    Angka terpakai dihitung langsung oleh server ini (realtime), reset tiap pagi <b>jam 07.00 WIB</b>.</p>
     <ul>
-        <li>Reset otomatis <b>tiap pagi jam 07.00 WIB</b>.</li>
-        <li>Untuk skala RT 08 &amp; RT 09, kuota ini sangat longgar.</li>
-        <li>Kalaupun kuota habis, <b>data tetap aman tersimpan</b> — situs bisa dibuka lagi setelah reset besok pagi.</li>
+        <li><b>Request Workers:</b> <span id="mL-request">…</span> / <b>100.000 per hari</b></li>
+        <li><b>Pembacaan KV:</b> <span id="mL-kv_baca">…</span> / <b>100.000 per hari</b></li>
+        <li><b>Penulisan KV:</b> <span id="mL-kv_tulis">…</span> / <b>1.000 per hari</b></li>
+        <li><b>CPU per permintaan:</b> maks 10 ms (aturan platform)</li>
+        <li><b>Penyimpanan KV:</b> terpakai &lt; 1 MB dari 1 GB</li>
     </ul>
+    <p style="margin:8px 0 10px;">Kalau kuota request habis, Cloudflare menampilkan <b>Error 1027</b> sampai jam reset —
+    <b>data tetap aman tersimpan</b>.<br>Sumber: developers.cloudflare.com/workers/platform/limits ·
+    developers.cloudflare.com/kv/platform/limits</p>
     <button type="button" class="tutup-pop">Mengerti</button>
 </div>
 <script>
-    /* ---------- METER PEMAKAIAN VERSI GRATIS ----------
-       Kuota paket gratis Cloudflare Workers: 100.000 request/hari
-       (direset otomatis pukul 07.00 WIB / 00.00 UTC).
+    /* ---------- METER LIMIT PAKET GRATIS CLOUDFLARE ----------
+       Angka limit = resmi dari developers.cloudflare.com
+       (Workers Free: 100.000 request/hari; KV Free: 100.000 baca & 1.000 tulis/hari).
        Realtime: diambil dari header tiap respons API + polling 2 menit. */
     const LIMIT_HARIAN_METER = 100000;
     function fmt1000(n) { return (parseInt(n, 10) || 0).toLocaleString("id-ID"); }
@@ -2153,12 +2158,22 @@
         const pakai = Math.max(0, parseInt(terpakai, 10) || 0);
         const persen = Math.min(100, (pakai / batas) * 100);
         document.getElementById("meterTeks").textContent =
-            "Kuota hari ini: " + fmt1000(pakai) + " dari " + fmt1000(batas) + " akses" +
+            "Request hari ini: " + fmt1000(pakai) + " / " + fmt1000(batas) +
             (persen >= 90 ? " · hampir habis!" : "");
         const isi = document.getElementById("meterIsi");
         isi.style.width = (pakai > 0 && persen < 1 ? 1 : persen) + "%";
         isi.className = persen >= 90 ? "merah" : (persen >= 70 ? "kuning" : "");
         el.classList.add("siap");
+    }
+
+    /* isi bar + daftar limit di popup dari payload {pakai:{...}, batas:{...}} */
+    function tetapkanPakaiJson(p) {
+        if (!p || !p.pakai) return;
+        tetapkanPakai(p.pakai.request, p.batas && p.batas.request);
+        const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = fmt1000(v); };
+        set("mL-request", p.pakai.request);
+        set("mL-kv_baca", p.pakai.kv_baca);
+        set("mL-kv_tulis", p.pakai.kv_tulis);
     }
 
     function tetapkanPakaiDariHeader(nilaiHeader) {
@@ -2171,12 +2186,12 @@
             const res = await fetch("api.php?action=usage&v=" + Date.now());
             if (!res.ok) return;
             const json = await res.json();
-            if (json && json.status === "success") tetapkanPakai(json.terpakai, json.limit);
+            if (json && json.status === "success") tetapkanPakaiJson(json);
         } catch (e) {
-            // meter gagal dimuat → tetap tampilkan batas kuota, tanpa angka realtime
+            // meter gagal dimuat → tetap tampilkan limit resminya, tanpa angka realtime
             const el = document.getElementById("meterPakai");
             if (el && !el.classList.contains("siap")) {
-                document.getElementById("meterTeks").textContent = "Kuota paket gratis: 100.000 akses/hari";
+                document.getElementById("meterTeks").textContent = "Limit gratis: 100.000 request/hari";
             }
         }
     }
