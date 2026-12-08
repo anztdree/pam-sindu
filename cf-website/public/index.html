@@ -481,7 +481,7 @@
 
         /* ===== TOAST ===== */
         .toast-wrap {
-            position: fixed; left: 0; right: 0; bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+            position: fixed; left: 0; right: 0; bottom: calc(44px + env(safe-area-inset-bottom, 0px));
             display: flex; flex-direction: column; align-items: center; gap: 8px; z-index: 300;
             pointer-events: none; padding: 0 16px;
         }
@@ -499,6 +499,23 @@
 
         button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--biru-terang); outline-offset: 2px; }
         @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+        /* ===== METER PEMAKAIAN VERSI GRATIS (bar tetap paling bawah) ===== */
+        #meterPakai {
+            position: fixed; left: 0; right: 0; bottom: 0; z-index: 250;
+            display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
+            background: #0b2447; color: #dbe7ff;
+            padding: 6px 12px calc(6px + env(safe-area-inset-bottom, 0px));
+            font-size: .72rem; font-weight: 700; letter-spacing: .2px;
+            box-shadow: 0 -4px 14px rgba(2,32,71,.25);
+        }
+        #meterPakai .meter-label { background: rgba(255,255,255,.14); border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
+        #meterPakai .meter-bar { width: 150px; max-width: 34vw; height: 6px; border-radius: 4px; background: rgba(255,255,255,.18); overflow: hidden; flex: 0 0 auto; }
+        #meterPakai .meter-bar i { display: block; height: 100%; width: 0; background: #34d399; transition: width .4s ease; }
+        #meterPakai .meter-bar i.kuning { background: #fbbf24; }
+        #meterPakai .meter-bar i.merah { background: #f87171; }
+        #meterPakai .meter-teks { white-space: nowrap; }
+        body { padding-bottom: calc(32px + env(safe-area-inset-bottom, 0px)); }
     </style>
 </head>
 <body>
@@ -1070,6 +1087,7 @@
         // 1) UTAMA: database MySQL via api.php (bawa parameter rt=08/09)
         try {
             const res = await fetch("api.php?action=get_data&rt=" + rtAktif + "&v=" + Date.now());
+            tetapkanPakaiDariHeader(res.headers.get("X-Pakai-Hari-Ini")); // meter versi gratis
             if (!res.ok) throw new Error("HTTP " + res.status);
             const json = await res.json();
             if (!json || json.status !== "success" || !Array.isArray(json.data)) throw new Error("jawaban api tidak dikenali");
@@ -2087,5 +2105,54 @@
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+<!-- METER PEMAKAIAN VERSI GRATIS — bar tetap paling bawah -->
+<div id="meterPakai" role="status" aria-live="polite">
+    <span class="meter-label">Versi Gratis</span>
+    <span class="meter-bar"><i id="meterIsi"></i></span>
+    <span id="meterTeks" class="meter-teks">Pemakaian hari ini: memuat…</span>
+</div>
+<script>
+    /* ---------- METER PEMAKAIAN VERSI GRATIS ----------
+       Kuota paket gratis Cloudflare Workers: 100.000 request/hari
+       (direset otomatis pukul 07.00 WIB / 00.00 UTC).
+       Realtime: diambil dari header tiap respons API + polling 2 menit. */
+    const LIMIT_HARIAN_METER = 100000;
+    function fmt1000(n) { return (parseInt(n, 10) || 0).toLocaleString("id-ID"); }
+
+    function tetapkanPakai(terpakai, limit) {
+        const el = document.getElementById("meterPakai");
+        if (!el) return;
+        const batas = parseInt(limit, 10) || LIMIT_HARIAN_METER;
+        const pakai = Math.max(0, parseInt(terpakai, 10) || 0);
+        const persen = Math.min(100, (pakai / batas) * 100);
+        document.getElementById("meterTeks").textContent =
+            "Pemakaian hari ini: " + fmt1000(pakai) + " / " + fmt1000(batas) + " request";
+        const isi = document.getElementById("meterIsi");
+        isi.style.width = (pakai > 0 && persen < 1 ? 1 : persen) + "%";
+        isi.className = persen >= 90 ? "merah" : (persen >= 70 ? "kuning" : "");
+        el.classList.add("siap");
+    }
+
+    function tetapkanPakaiDariHeader(nilaiHeader) {
+        const m = /^(\d+)\/(\d+)$/.exec(String(nilaiHeader || ""));
+        if (m) tetapkanPakai(parseInt(m[1], 10), parseInt(m[2], 10));
+    }
+
+    async function muatPakai() {
+        try {
+            const res = await fetch("api.php?action=usage&v=" + Date.now());
+            if (!res.ok) return;
+            const json = await res.json();
+            if (json && json.status === "success") tetapkanPakai(json.terpakai, json.limit);
+        } catch (e) { /* meter offline: biarkan angka terakhir */ }
+    }
+
+    setInterval(() => { if (document.visibilityState === "visible") muatPakai(); }, 120000);
+    document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") muatPakai();
+    });
+    muatPakai();
+</script>
 </body>
 </html>
