@@ -503,12 +503,6 @@
         /* ===== TABEL LIMIT PAKET GRATIS CLOUDFLARE (bagian halaman, paling bawah) ===== */
         .kartu-limit { margin-top: 14px; background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px; }
         .kartu-limit h3 { margin: 0 0 10px; font-size: .92rem; font-weight: 800; color: var(--teks); }
-        .tabel-limit-wrap { overflow-x: auto; }
-        .tabel-limit { width: 100%; border-collapse: collapse; font-size: .74rem; min-width: 330px; }
-        .tabel-limit th, .tabel-limit td { border: 1px solid #e2e8f0; padding: 7px 10px; text-align: left; vertical-align: top; }
-        .tabel-limit th { background: #f1f5f9; font-weight: 800; color: var(--teks); }
-        .tabel-limit td:nth-child(2), .tabel-limit td:nth-child(3) { white-space: nowrap; }
-        .tabel-limit td.hampir-habis { color: #b91c1c; font-weight: 800; }
         .limit-lista { margin: 0 0 12px; display: flex; flex-direction: column; gap: 11px; }
         .limit-baris-atas { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0 0 4px; }
         .limit-nama { font-size: .74rem; font-weight: 700; color: var(--teks); }
@@ -721,20 +715,6 @@
     <section class="kartu-limit" id="kartuLimit" aria-label="Progress 5 limit paket gratis Cloudflare">
         <h3>Progress Limit Paket Gratis Cloudflare</h3>
         <div class="limit-lista" id="limitLista"><!-- 5 baris progress digenerate JS --></div>
-        <div class="tabel-limit-wrap">
-            <table class="tabel-limit">
-                <thead>
-                    <tr><th>Limit</th><th>Batas</th><th>Terpakai hari ini</th></tr>
-                </thead>
-                <tbody>
-                    <tr><td>Request Workers</td><td>100.000 / hari</td><td id="limit-req2">…</td></tr>
-                    <tr><td>Pembacaan KV</td><td>100.000 / hari</td><td id="limit-baca">…</td></tr>
-                    <tr><td>Penulisan KV</td><td>1.000 / hari</td><td id="limit-tulis">…</td></tr>
-                    <tr><td>CPU per permintaan</td><td>maks 10 ms</td><td id="limit-cpu">…</td></tr>
-                    <tr><td>Penyimpanan KV</td><td>1 GB</td><td id="limit-storage">…</td></tr>
-                </tbody>
-            </table>
-        </div>
     </section>
 </div>
 
@@ -2135,11 +2115,11 @@
        storage KV — bukan hitungan sendiri. Fallback meter per metrik bila
        analytics gagal. Realtime + polling 2 menit. */
     const METRIK_LIMIT = [
-        { id: "request",  nama: "Request Workers",    pakai: "lv-request",  bar: "lb-request",  sel: "limit-req2",    batas: 100000,     fmt: "int",  batasTeks: "100.000" },
-        { id: "kv_baca",  nama: "Pembacaan KV",       pakai: "lv-kv_baca",  bar: "lb-kv_baca",  sel: "limit-baca",    batas: 100000,     fmt: "int",  batasTeks: "100.000" },
-        { id: "kv_tulis", nama: "Penulisan KV",       pakai: "lv-kv_tulis", bar: "lb-kv_tulis", sel: "limit-tulis",   batas: 1000,       fmt: "int",  batasTeks: "1.000" },
-        { id: "cpu",      nama: "CPU per permintaan", pakai: "lv-cpu",      bar: "lb-cpu",      sel: "limit-cpu",     batas: 10000,      fmt: "ms",   batasTeks: "10 ms" },
-        { id: "storage",  nama: "Penyimpanan KV",     pakai: "lv-storage",  bar: "lb-storage",  sel: "limit-storage", batas: 1073741824, fmt: "byte", batasTeks: "1 GB" }
+        { id: "request",  nama: "Request Workers",    pakai: "lv-request",  bar: "lb-request",  batas: 100000,     fmt: "int",  batasTeks: "100.000" },
+        { id: "kv_baca",  nama: "Pembacaan KV",       pakai: "lv-kv_baca",  bar: "lb-kv_baca",  batas: 100000,     fmt: "int",  batasTeks: "100.000" },
+        { id: "kv_tulis", nama: "Penulisan KV",       pakai: "lv-kv_tulis", bar: "lb-kv_tulis", batas: 1000,       fmt: "int",  batasTeks: "1.000" },
+        { id: "cpu",      nama: "CPU per permintaan", pakai: "lv-cpu",      bar: "lb-cpu",      batas: 10000,      fmt: "ms",   batasTeks: "10 ms" },
+        { id: "storage",  nama: "Penyimpanan KV",     pakai: "lv-storage",  bar: "lb-storage",  batas: 1073741824, fmt: "byte", batasTeks: "1 GB" }
     ];
 
     function fmt1000(n) { return (parseInt(n, 10) || 0).toLocaleString("id-ID"); }
@@ -2192,8 +2172,6 @@
                 elBar.style.width = (v > 0 ? Math.max(persen, 0.5) : 0) + "%";
                 elBar.className = persen >= 90 ? "hampir-habis" : "";
             }
-            const sel = document.getElementById(m.sel);
-            if (sel && v !== null) sel.textContent = teksNilai(m, v);
         }
         usagePenuhMasuk = true;
     }
