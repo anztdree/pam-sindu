@@ -375,15 +375,18 @@
         .nota-riwayat { border: 1px dashed #fcd34d; border-radius: 9px; padding: 8px 10px; margin: 10px 0 0; background: #fffbeb; }
         .nota-riwayat-judul { font-weight: 900; font-size: .8rem; color: #92400e; margin-bottom: 6px; letter-spacing: .2px; }
         .nota-riwayat-gulir { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-        .tabel-riwayat { width: 100%; min-width: 460px; table-layout: fixed; border-collapse: collapse; font-size: .72rem; }
-        .tabel-riwayat th:nth-child(1) { width: 19%; }
-        .tabel-riwayat th:nth-child(2) { width: 20%; }
-        .tabel-riwayat th:nth-child(3) { width: 12%; }
-        .tabel-riwayat th:nth-child(4) { width: 13%; }
-        .tabel-riwayat th:nth-child(5) { width: 14%; }
-        .tabel-riwayat th:nth-child(6) { width: 22%; }
-        .tabel-riwayat th { text-align: left; font-size: .66rem; text-transform: uppercase; letter-spacing: .4px; color: #92400e; padding: 3px 6px; border-bottom: 1.5px solid #fcd34d; white-space: nowrap; }
-        .tabel-riwayat td { padding: 4px 6px; border-bottom: 1px dashed #fde68a; vertical-align: top; font-variant-numeric: tabular-nums; }
+        .tabel-riwayat { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: .68rem; }
+        .tabel-riwayat th:nth-child(1) { width: 27%; }
+        .tabel-riwayat th:nth-child(2) { width: 23%; }
+        .tabel-riwayat th:nth-child(3) { width: 11%; }
+        .tabel-riwayat th:nth-child(4) { width: 16%; }
+        .tabel-riwayat th:nth-child(5) { width: 23%; }
+        .tabel-riwayat th { text-align: left; font-size: .6rem; text-transform: uppercase; letter-spacing: 0; color: #92400e; padding: 3px 4px; border-bottom: 1.5px solid #fcd34d; white-space: nowrap; }
+        .tabel-riwayat td { padding: 3px 4px; border-bottom: 1px dashed #fde68a; vertical-align: top; font-variant-numeric: tabular-nums; }
+        .tabel-riwayat .rw-jumlah td { border-top: 1.5px solid #fcd34d; font-weight: 800; color: #92400e; padding-top: 5px; }
+        .tabel-riwayat .rw-kurang td { color: #64748b; }
+        .tabel-riwayat .rw-sisa td { color: #b91c1c; font-weight: 800; }
+        .nota-ket-bawah { font-size: .72rem; line-height: 1.5; color: #64748b; margin-top: 7px; padding-top: 6px; border-top: 1px dashed #cbd5e1; }
         .tabel-riwayat tr:last-child td { border-bottom: 0; }
         .tabel-riwayat .rw-kini td { background: #fef3c7; font-weight: 800; }
         .tabel-riwayat .rw-meter { white-space: nowrap; }
@@ -393,8 +396,6 @@
         .rw-chip { display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: .64rem; font-weight: 800; white-space: nowrap; }
         .rw-chip-lunas { background: #d1fae5; color: #047857; border: 1px solid #a7f3d0; }
         .rw-chip-belum { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
-        .rw-titip { color: #047857; font-weight: 800; }
-        .nota-tabel-catatan { font-size: .72rem; line-height: 1.45; color: #64748b; margin-top: 5px; }
         .nota-baris { display: flex; justify-content: space-between; gap: 10px; font-size: .84rem; padding: 2px 0 0 12px; }
         .nota-baris b { font-variant-numeric: tabular-nums; white-space: nowrap; }
         .nota-jumlah { border-top: 1px dashed #cbd5e1; margin-top: 4px; padding-top: 4px; font-weight: 800; }
@@ -1534,22 +1535,28 @@
     // (aturan meter-awal), jadi tidak boleh dijumlah lagi (mencegah dobel).
     function renderBlokTunggakan(rantai, periodeTujuan) {
         const namaBulan = p => String(p).trim().split(' ')[0];
-        let html = '', barisDibawa = '', subtotal = 0, totalM3 = 0, pertamaNonAbsorbed = true;
+        const tahunTujuan = String(periodeTujuan).trim().split(' ').slice(1).join(' ');
+        let html = '', barisDibawa = '', adaDibawa = false, jumlahDibawa = 0, titipDibawa = 0, m3Dibawa = 0;
+        let subtotal = 0, totalM3 = 0, pertamaNonAbsorbed = true;
         rantai.forEach(e => {
             const b = e.b, i = e.i;
             if (e.dibawa) {
                 // Bulan yang airnya ikut dihitung di span bulan tujuan: SATU
-                // baris tabel lengkap (meteran, pakai, beban, total rupiah,
-                // titip bila ada). Uangnya TIDAK dijumlah ke total — aturan
-                // meter-awal (sudah tercakup tagihan bulan tujuan).
-                const ketDibawa = i.cash > 0 ? `<span class="rw-titip">titip uang ${rp(i.cash)}</span>` : '';
+                // baris tabel (meteran, pakai, beban, total) + baris JUMLAH /
+                // titip / SISA di bawahnya. Uangnya TIDAK dijumlah ke total
+                // nota (aturan meter-awal — sudah tercakup tagihan bulan
+                // tujuan), supaya tidak hitung dobel.
+                adaDibawa = true;
+                jumlahDibawa += i.biayaAir + i.beban;
+                titipDibawa += i.cash;
+                m3Dibawa += i.pemakaian;
+                const tahunSama = b.periode.endsWith(' ' + tahunTujuan);
                 barisDibawa += `<tr>
-                    <td>${b.periode}</td>
-                    <td class="rw-meter">${b.meter_awal} ${PANAH} ${b.meter_akhir}</td>
-                    <td>${i.pemakaian} m&sup3;</td>
+                    <td>${tahunSama ? namaBulan(b.periode) : b.periode}</td>
+                    <td class="rw-meter">${b.meter_awal}&ndash;${b.meter_akhir}</td>
+                    <td>${i.pemakaian}</td>
                     <td>${i.beban.toLocaleString('id-ID')}</td>
                     <td>${(i.biayaAir + i.beban).toLocaleString('id-ID')}</td>
-                    <td>${ketDibawa}</td>
                 </tr>`;
                 return;
             }
@@ -1581,16 +1588,34 @@
                     <div class="nota-baris nota-jumlah"><span>Jumlah ${namaBulan(b.periode)}</span><b>${rp(jumlahBulan)}</b></div>
                 </div>`;
         });
-        if (barisDibawa) {
+        if (adaDibawa) {
+            const sisaDibawa = jumlahDibawa - titipDibawa;
+            const nDibawa = rantai.filter(e => e.dibawa).length;
+            let barisJumlah = `<tr class="rw-jumlah"><td colspan="4">JUMLAH (${nDibawa} bulan &middot; ${m3Dibawa} m&sup3;)</td><td>${jumlahDibawa.toLocaleString('id-ID')}</td></tr>`;
+            if (titipDibawa > 0) {
+                barisJumlah += `<tr class="rw-kurang"><td colspan="4">Dikurangi uang titip</td><td>&minus;${titipDibawa.toLocaleString('id-ID')}</td></tr>`;
+                if (sisaDibawa > 0) barisJumlah += `<tr class="rw-sisa"><td colspan="4">SISA</td><td>${sisaDibawa.toLocaleString('id-ID')}</td></tr>`;
+                else if (sisaDibawa < 0) barisJumlah += `<tr class="rw-sisa"><td colspan="4">LEBIH BAYAR (JADI DEPOSIT)</td><td>${(-sisaDibawa).toLocaleString('id-ID')}</td></tr>`;
+            }
+            let ketSambung = '';
+            if (titipDibawa > 0 && sisaDibawa > 0) {
+                ketSambung = `Sisa ${rp(sisaDibawa)} bulan-bulan di atas tidak ditagih terpisah &mdash; sudah menjadi bagian tagihan ${namaBulan(periodeTujuan)} (aturan meteran awal tidak maju).`;
+            } else if (titipDibawa > 0 && sisaDibawa === 0) {
+                ketSambung = `Uang titip ${rp(titipDibawa)} menutup tagihan bulan-bulan di atas &mdash; bulan-bulan tersebut lunas.`;
+            } else if (titipDibawa > 0 && sisaDibawa < 0) {
+                ketSambung = `Uang titip melebihi tagihan bulan-bulan di atas &mdash; lebih bayar ${rp(-sisaDibawa)} jadi deposit.`;
+            } else {
+                ketSambung = `Tagihan bulan-bulan di atas tidak ditagih terpisah &mdash; sudah menjadi bagian tagihan ${namaBulan(periodeTujuan)} (aturan meteran awal tidak maju).`;
+            }
+            if (ketSambung) ketSambung = `<div class="nota-ket-bawah">${ketSambung}</div>`;
             html = `
                 <div class="nota-riwayat">
                     <div class="nota-riwayat-judul">Bulan-bulan tersebut</div>
-                    <div class="nota-riwayat-gulir"><table class="tabel-riwayat">
-                        <thead><tr><th>Bulan</th><th>Meteran</th><th>Pakai</th><th>Beban</th><th>Total RP</th><th>Ket</th></tr></thead>
-                        <tbody>${barisDibawa}</tbody>
-                    </table></div>
-                    <div class="nota-tabel-catatan">Geser tabel ke kanan untuk melihat semua kolom. Tagihan bulan-bulan di atas sudah termasuk tagihan ${namaBulan(periodeTujuan)} di bawah &mdash; tidak ditagih terpisah.</div>
-                </div>` + html;
+                    <table class="tabel-riwayat">
+                        <thead><tr><th>Bulan</th><th>Meteran</th><th>m&sup3;</th><th>Beban</th><th>Total RP</th></tr></thead>
+                        <tbody>${barisDibawa}${barisJumlah}</tbody>
+                    </table>
+                </div>` + html + ketSambung;
         }
         return { html, subtotal, totalM3 };
     }
