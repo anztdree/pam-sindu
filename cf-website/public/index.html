@@ -375,7 +375,11 @@
         .nota-riwayat { border: 1px dashed #fcd34d; border-radius: 9px; padding: 8px 10px; margin: 10px 0 0; background: #fffbeb; }
         .nota-riwayat-judul { font-weight: 900; font-size: .8rem; color: #92400e; margin-bottom: 6px; letter-spacing: .2px; }
         .nota-riwayat-gulir { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-        .tabel-riwayat { width: 100%; border-collapse: collapse; font-size: .72rem; min-width: 340px; }
+        .tabel-riwayat { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: .72rem; }
+        .tabel-riwayat th:nth-child(1) { width: 23%; }
+        .tabel-riwayat th:nth-child(2) { width: 32%; }
+        .tabel-riwayat th:nth-child(3) { width: 14%; }
+        .tabel-riwayat th:nth-child(4) { width: 31%; }
         .tabel-riwayat th { text-align: left; font-size: .66rem; text-transform: uppercase; letter-spacing: .4px; color: #92400e; padding: 3px 6px; border-bottom: 1.5px solid #fcd34d; white-space: nowrap; }
         .tabel-riwayat td { padding: 4px 6px; border-bottom: 1px dashed #fde68a; vertical-align: top; font-variant-numeric: tabular-nums; }
         .tabel-riwayat tr:last-child td { border-bottom: 0; }
@@ -387,6 +391,8 @@
         .rw-chip { display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: .64rem; font-weight: 800; white-space: nowrap; }
         .rw-chip-lunas { background: #d1fae5; color: #047857; border: 1px solid #a7f3d0; }
         .rw-chip-belum { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+        .rw-titip { color: #047857; font-weight: 800; }
+        .nota-tabel-catatan { font-size: .72rem; line-height: 1.45; color: #64748b; margin-top: 5px; }
         .nota-baris { display: flex; justify-content: space-between; gap: 10px; font-size: .84rem; padding: 2px 0 0 12px; }
         .nota-baris b { font-variant-numeric: tabular-nums; white-space: nowrap; }
         .nota-jumlah { border-top: 1px dashed #cbd5e1; margin-top: 4px; padding-top: 4px; font-weight: 800; }
@@ -1526,40 +1532,20 @@
     // (aturan meter-awal), jadi tidak boleh dijumlah lagi (mencegah dobel).
     function renderBlokTunggakan(rantai, periodeTujuan) {
         const namaBulan = p => String(p).trim().split(' ')[0];
-        let html = '', subtotal = 0, totalM3 = 0, pertamaNonAbsorbed = true;
+        let html = '', barisDibawa = '', subtotal = 0, totalM3 = 0, pertamaNonAbsorbed = true;
         rantai.forEach(e => {
             const b = e.b, i = e.i;
             if (e.dibawa) {
-                // Bulan yang airnya melekat di span bulan tujuan. Angka asli
-                // bulan ini TETAP ditampilkan supaya kejadian khusus (titip
-                // uang, belum bayar, deposit) terbaca jelas — tapi tidak
-                // dijumlah ke total (aturan meter-awal, cegah hitung dobel).
-                const kurangBawaan = i.saldoLalu < 0 ? `<div class="nota-baris"><span>Kurang bayar bulan-bulan sebelumnya</span><b>${rp(i.saldoLalu)}</b></div>` : '';
-                const depositBawaan = i.saldoLalu > 0 ? `<div class="nota-baris"><span>Deposit bulan-bulan sebelumnya</span><b>&minus; ${rp(i.saldoLalu)}</b></div>` : '';
-                const barisTitip = i.cash > 0 ? `<div class="nota-baris"><span>Uang diterima (titip uang)</span><b>${rp(i.cash)}</b></div>` : '';
-                let catatanUang = '';
-                if (i.cash > 0) {
-                    const kelebihan = i.cash - i.tagihanBulanIni;
-                    const kurang = i.saldoLalu < 0 ? -i.saldoLalu : 0;
-                    if (kelebihan > kurang) {
-                        catatanUang = `<div class="nota-baris"><span>Kelebihan ${rp(kelebihan - kurang)} dipakai jadi deposit bulan berikutnya</span><b>&mdash;</b></div>`;
-                    } else if (kelebihan > 0) {
-                        catatanUang = `<div class="nota-baris"><span>Kelebihan ${rp(kelebihan)} dipakai menutup bulan-bulan sebelumnya</span><b>&mdash;</b></div>`;
-                    }
-                }
-                const judulBawa = i.cash > 0
-                    ? (i.cash < i.tagihanBulanIni ? `dibayar sebagian &mdash; titip uang ${rp(i.cash)}` : `titip uang ${rp(i.cash)} diterima`)
-                    : `belum dibayar &mdash; tagihan ${rp(i.tagihanBulanIni)}`;
-                html += `
-                <div class="nota-bulan nota-bulan-dibawa">
-                    <div class="nota-bulan-judul">&#9656; ${b.periode} &mdash; ${judulBawa}</div>
-                    <div class="nota-baris"><span>Meteran (pemakaian ${i.pemakaian} m&sup3; tercatat)</span><b>${b.meter_awal} ${PANAH} ${b.meter_akhir}</b></div>
-                    ${kurangBawaan}
-                    ${depositBawaan}
-                    <div class="nota-baris"><span>Tagihan ${namaBulan(b.periode)} (air + beban)</span><b>${rp(i.tagihanBulanIni)}</b></div>
-                    ${barisTitip}
-                    ${catatanUang}
-                </div>`;
+                // Bulan yang airnya ikut dihitung di span bulan tujuan: cukup
+                // SATU baris tabel ringkas (meteran + pakai + titip bila ada)
+                // — tanpa angka uang, supaya nota pendek dan gampang dipahami.
+                const ketDibawa = i.cash > 0 ? `<span class="rw-titip">titip ${rp(i.cash)}</span>` : '';
+                barisDibawa += `<tr>
+                    <td>${b.periode}</td>
+                    <td class="rw-meter">${b.meter_awal} ${PANAH} ${b.meter_akhir}</td>
+                    <td>${i.pemakaian} m&sup3;</td>
+                    <td>${ketDibawa}</td>
+                </tr>`;
                 return;
             }
             const jumlahBulan = i.biayaAir + i.beban;
@@ -1583,13 +1569,24 @@
                 <div class="nota-bulan">
                     <div class="nota-bulan-judul">&#9656; ${b.periode} &mdash; belum dibayar</div>
                     <div class="nota-baris"><span>Meteran</span><b>${b.meter_awal} ${PANAH} ${b.meter_akhir}</b></div>
-                    <div class="nota-baris"><span>Pemakaian ${i.pemakaian} m&sup3; &times; Rp ${TARIF_PER_M3.toLocaleString('id-ID')}</span><b>${rp(i.biayaAir)}</b></div>
+                    <div class="nota-baris"><span>Pemakaian ${i.pemakaian} m&sup3; &times; Rp&nbsp;${TARIF_PER_M3.toLocaleString('id-ID')}</span><b>${rp(i.biayaAir)}</b></div>
                     <div class="nota-baris"><span>Biaya beban</span><b>${rp(i.beban)}</b></div>
                     ${barisSaldo}
                     ${barisCash}
                     <div class="nota-baris nota-jumlah"><span>Jumlah ${namaBulan(b.periode)}</span><b>${rp(jumlahBulan)}</b></div>
                 </div>`;
         });
+        if (barisDibawa) {
+            html = `
+                <div class="nota-riwayat">
+                    <div class="nota-riwayat-judul">Bulan-bulan sebelumnya</div>
+                    <div class="nota-riwayat-gulir"><table class="tabel-riwayat">
+                        <thead><tr><th>Bulan</th><th>Meteran</th><th>Pakai</th><th>Ket</th></tr></thead>
+                        <tbody>${barisDibawa}</tbody>
+                    </table></div>
+                    <div class="nota-tabel-catatan">Pemakaian bulan-bulan di atas ikut dihitung di tagihan ${namaBulan(periodeTujuan)} di bawah &mdash; tidak ditagih terpisah.</div>
+                </div>` + html;
+        }
         return { html, subtotal, totalM3 };
     }
 
@@ -1662,7 +1659,7 @@
                     </div>
                     ${bannerHtml}
                     <div class="nota-baris"><span>Meteran</span><b>${item.meter_awal} ${PANAH} ${item.meter_akhir} (pakai ${info.pemakaian} m&sup3;)</b></div>
-                    <div class="nota-baris"><span>Pemakaian air (${info.pemakaian} m&sup3; &times; Rp ${TARIF_PER_M3.toLocaleString('id-ID')})</span><b>${rp(info.biayaAir)}</b></div>
+                    <div class="nota-baris"><span>Pemakaian air (${info.pemakaian} m&sup3; &times; Rp&nbsp;${TARIF_PER_M3.toLocaleString('id-ID')})</span><b>${rp(info.biayaAir)}</b></div>
                     <div class="nota-baris"><span>Biaya beban</span><b>${rp(info.beban)}</b></div>
                     ${hasilTgk ? `
                     <div class="nota-blok-tunggakan">
