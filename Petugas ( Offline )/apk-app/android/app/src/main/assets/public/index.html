@@ -600,9 +600,9 @@
         .nota-blok-tunggakan { border: 1px dashed #fca5a5; border-radius: 9px; padding: 8px 10px; margin: 8px 0; background: #fff7f7; }
         .nota-blok-judul { font-weight: 900; font-size: .8rem; color: #b91c1c; margin-bottom: 6px; letter-spacing: .2px; }
         .nota-bulan-judul { font-weight: 900; font-size: .82rem; color: #b91c1c; letter-spacing: .2px; }
-        /* Rekap riwayat (track record) pelanggan di nota — bulan-per-bulan.
-           Menjawab komplain "orang titip": terlihat jelas bulan apa saja uang
-           disetor, berapa, dan status tiap bulannya. */
+        /* (Gaya tabel track record di nota — sudah TIDAK DIPAKAI: tabelnya
+           dihapus 24/12 atas permintaan pengelola; aturan CSS dibiarkan agar
+           aman bila suatu saat dipakai lagi. */
         .nota-riwayat { border: 1px dashed #fcd34d; border-radius: 9px; padding: 8px 10px; margin: 10px 0 0; background: #fffbeb; }
         .nota-riwayat-judul { font-weight: 900; font-size: .8rem; color: #92400e; margin-bottom: 6px; letter-spacing: .2px; }
         .nota-riwayat-gulir { overflow-x: auto; -webkit-overflow-scrolling: touch; }
@@ -2028,7 +2028,7 @@
                     <div class="nota-bulan-judul">&#9656; ${b.periode} &mdash; ${judulBawa}</div>
                     <div class="nota-baris"><span>Meteran</span><b>${b.meter_awal} ${PANAH} ${b.meter_akhir}</b></div>
                     ${barisTitip}
-                    <div class="nota-baris"><span>Sisa tagihan bulan ini dibawa ke ${periodeTujuan} (meteran awal tidak maju)</span><b>&mdash;</b></div>
+                    <div class="nota-baris"><span>Sisa tagihan dibawa ke ${periodeTujuan} (meteran awal tidak maju)</span><b>&mdash;</b></div>
                 </div>`;
                 return;
             }
@@ -2067,44 +2067,10 @@
         const info = hitungDetailNota(item);
         const rp = n => 'Rp ' + Math.abs(n).toLocaleString('id-ID');
         const namaBulan = p => String(p).trim().split(' ')[0];
-        /* ===== REKAP RIWAYAT (track record) — bulan-per-bulan pelanggan =====
-           Pelanggan yang titip uang mudah komplain kalau riwayatnya tak
-           terlihat: tabel ini mencatat SETIAP bulan tercatat — meteran, pakai
-           air, uang yang disetor, dan status — dari bulan terlama sampai bulan
-           ini. Sumber: notaSemuaBaris (data RT aktif), urut kronologis. */
-        const idxRiwayat = notaSemuaBaris.map((r, i) => ({ r, i }))
-            .filter(e => String(e.r.nama) === String(item.nama)
-                && kunciPeriodeTeks(e.r.periode).kunci <= kunciPeriodeTeks(item.periode).kunci);
-        idxRiwayat.sort((a, b) => {
-            const ka = kunciPeriodeTeks(a.r.periode).kunci, kb = kunciPeriodeTeks(b.r.periode).kunci;
-            if (ka !== kb) return ka - kb;
-            return a.i - b.i;
-        });
-        const daftarRiwayat = idxRiwayat.map(e => e.r);
-        const totalSetor = daftarRiwayat.reduce((t, r) => t + num(r.cash), 0);
-        let riwayatHtml = '';
-        if (daftarRiwayat.length >= 2) {
-            const barisRiwayat = daftarRiwayat.map(r => {
-                const pakai = Math.max(0, num(r.meter_akhir) - num(r.meter_awal));
-                const kini = r.periode === item.periode;
-                const lunas = r.status === 'Sudah Bayar';
-                return `<tr${kini ? ' class="rw-kini"' : ''}>
-                    <td>${r.periode}${kini ? ' <span class="rw-tanda">(bulan ini)</span>' : ''}</td>
-                    <td class="rw-meter">${num(r.meter_awal)} ${PANAH} ${num(r.meter_akhir)}${pakai ? ` <span class="rw-pakai">${pakai} m&sup3;</span>` : ''}</td>
-                    <td class="rw-uang">${num(r.cash) > 0 ? rp(num(r.cash)) : '&mdash;'}</td>
-                    <td><span class="rw-chip ${lunas ? 'rw-chip-lunas' : 'rw-chip-belum'}">${lunas ? 'Sudah Bayar' : 'Belum Bayar'}</span></td>
-                </tr>`;
-            }).join('');
-            riwayatHtml = `
-                    <div class="nota-riwayat">
-                        <div class="nota-riwayat-judul">Rekap riwayat &mdash; ${daftarRiwayat.length} bulan tercatat</div>
-                        <div class="nota-riwayat-gulir"><table class="tabel-riwayat">
-                            <thead><tr><th>Bulan</th><th>Meteran</th><th>Uang disetor</th><th>Status</th></tr></thead>
-                            <tbody>${barisRiwayat}</tbody>
-                        </table></div>
-                        <div class="nota-baris nota-jumlah"><span>Jumlah uang yang sudah diterima dari pelanggan</span><b>${rp(totalSetor)}</b></div>
-                    </div>`;
-        }
+        /* (Tabel track record DIHAPUS 24/12 — permintaan pengelola:
+           bulan-bulan sebelumnya sudah terwakili di rincian per bulan, dan
+           nota cukup rincian saja supaya pendek, tidak terlihat seperti dua
+           laporan terpisah.) */
         const kepala = `
             <div class="nota-atas">
                 <div class="nota-judul">BUKTI PEMBAYARAN AIR - BPSPAMS TIRTA MAKMUR</div>
@@ -2189,7 +2155,6 @@
                     <div class="nota-bayar" style="background:#f0fdf4; border-color:#bbf7d0; margin-top:10px;">
                         <span>Lebih bayar &mdash; jadi deposit bulan depan</span><b>${rp(lebihBayar)}</b>
                     </div>` : ''}
-                    ${riwayatHtml}
                     <div class="nota-petugas">
                         Petugas pemungut yang bertanggung jawab: <b>( ${NAMA_PETUGAS} )</b>
                     </div>
@@ -2233,7 +2198,6 @@
                     </div>
                     ${hasil.html}
                     <div class="nota-total"><span>TOTAL SEMUA (${hasil.totalM3} m&sup3;)</span><b>${rp(total)}</b></div>
-                    ${riwayatHtml}
                     <div class="nota-petugas">
                         Petugas pemungut yang bertanggung jawab: <b>( ${NAMA_PETUGAS} )</b>
                     </div>
