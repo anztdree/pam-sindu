@@ -576,6 +576,75 @@
 
         button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--biru-terang); outline-offset: 2px; }
         @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+        .panah-meter { width: 14px; height: 14px; vertical-align: -2px; color: #94a3b8; margin: 0 1px; }
+        .nota-baris .panah-meter { width: 12px; height: 12px; vertical-align: -2px; }
+
+/* ===== CSS NOTA DETAIL (port dari cf-website) ===== */
+        .nota { border: 2.5px solid #1e40af; border-radius: 10px; overflow: hidden; background: #fff; }
+        .nota-atas { background: #1e40af; color: #fff; text-align: center; padding: 10px 12px; }
+        .nota-judul { font-weight: 900; font-size: .93rem; letter-spacing: .4px; }
+        .nota-sub { font-size: .7rem; opacity: .92; margin-top: 2px; }
+        .nota-badan { padding: 12px 14px; }
+        .nota-identitas { display: flex; flex-direction: column; gap: 3px; font-size: .85rem; margin-bottom: 10px; }
+        .nota-identitas b { font-weight: 800; }
+        .nota-banner { border-radius: 9px; text-align: center; padding: 10px 12px; margin-bottom: 10px; }
+        .nota-banner-merah { background: #fef2f2; border: 1.5px solid #fecaca; color: #b91c1c; }
+        .nota-banner-hijau { background: #f0fdf4; border: 1.5px solid #bbf7d0; color: #047857; }
+        .nota-banner .banner-utama { font-size: .8rem; font-weight: 800; letter-spacing: .3px; text-transform: uppercase; display: flex; align-items: center; justify-content: center; gap: 5px; }
+        .nota-banner .banner-angka { font-size: 1.5rem; font-weight: 900; line-height: 1.25; font-variant-numeric: tabular-nums; }
+        .nota-banner .banner-sub { font-size: .74rem; font-weight: 700; opacity: .9; margin-top: 2px; }
+        .nota-bulan { padding: 8px 10px; border: 1px dashed #cbd5e1; border-radius: 9px; margin-bottom: 8px; background: #fbfdff; }
+        .nota-bulan-dibawa { background: #f8fafc; opacity: .85; }
+        .nota-bulan-dibawa .nota-bulan-judul { color: #64748b; }
+        .nota-blok-tunggakan { border: 1px dashed #fca5a5; border-radius: 9px; padding: 8px 10px; margin: 8px 0; background: #fff7f7; }
+        .nota-blok-judul { font-weight: 900; font-size: .8rem; color: #b91c1c; margin-bottom: 6px; letter-spacing: .2px; }
+        .nota-bulan-judul { font-weight: 900; font-size: .82rem; color: #b91c1c; letter-spacing: .2px; }
+        /* Rekap riwayat (track record) pelanggan di nota — bulan-per-bulan.
+           Menjawab komplain "orang titip": terlihat jelas bulan apa saja uang
+           disetor, berapa, dan status tiap bulannya. */
+        .nota-riwayat { border: 1px dashed #fcd34d; border-radius: 9px; padding: 8px 10px; margin: 10px 0 0; background: #fffbeb; }
+        .nota-riwayat-judul { font-weight: 900; font-size: .8rem; color: #92400e; margin-bottom: 6px; letter-spacing: .2px; }
+        .nota-riwayat-gulir { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        .tabel-riwayat { width: 100%; border-collapse: collapse; font-size: .72rem; min-width: 340px; }
+        .tabel-riwayat th { text-align: left; font-size: .66rem; text-transform: uppercase; letter-spacing: .4px; color: #92400e; padding: 3px 6px; border-bottom: 1.5px solid #fcd34d; white-space: nowrap; }
+        .tabel-riwayat td { padding: 4px 6px; border-bottom: 1px dashed #fde68a; vertical-align: top; font-variant-numeric: tabular-nums; }
+        .tabel-riwayat tr:last-child td { border-bottom: 0; }
+        .tabel-riwayat .rw-kini td { background: #fef3c7; font-weight: 800; }
+        .tabel-riwayat .rw-meter { white-space: nowrap; }
+        .tabel-riwayat .rw-pakai { color: #64748b; font-weight: 700; }
+        .tabel-riwayat .rw-uang { white-space: nowrap; text-align: right; font-weight: 800; color: #047857; }
+        .rw-tanda { font-size: .64rem; color: #92400e; font-weight: 800; }
+        .rw-chip { display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: .64rem; font-weight: 800; white-space: nowrap; }
+        .rw-chip-lunas { background: #d1fae5; color: #047857; border: 1px solid #a7f3d0; }
+        .rw-chip-belum { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+        .nota-baris { display: flex; justify-content: space-between; gap: 10px; font-size: .84rem; padding: 2px 0 0 12px; }
+        .nota-baris b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .nota-jumlah { border-top: 1px dashed #cbd5e1; margin-top: 4px; padding-top: 4px; font-weight: 800; }
+        .nota-total { display: flex; justify-content: space-between; align-items: center; border-top: 2px solid #1e40af; margin-top: 10px; padding-top: 8px; color: #1e40af; font-weight: 900; font-size: .93rem; }
+        .nota-total b { font-size: 1.06rem; font-variant-numeric: tabular-nums; }
+        .nota-bayar { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 8px 10px; font-size: .82rem; display: flex; justify-content: space-between; gap: 10px; align-items: center; margin-top: 10px; }
+        .nota-bayar b { font-variant-numeric: tabular-nums; }
+        .nota-petugas { text-align: center; font-size: .76rem; color: #334155; margin-top: 10px; }
+        .nota-petugas b { font-size: .88rem; letter-spacing: .5px; color: #0f172a; white-space: nowrap; }
+        /* stempel status di nota (kayak cap karet di kuitansi) */
+        .nota-stempel-baris { text-align: right; margin: 0 0 8px; }
+        .nota-stempel {
+            display: inline-block; padding: 6px 16px;
+            border: 3px solid currentColor; border-radius: 10px;
+            font-weight: 900; font-size: 1rem; letter-spacing: 3px; text-transform: uppercase;
+            transform: rotate(-8deg);
+            box-shadow: inset 0 0 0 2px rgba(255,255,255,.9), inset 0 0 0 3.5px currentColor;
+            opacity: .95;
+        }
+        .nota-stempel-lunas { color: #16a34a; background: #f0fdf4; }
+        .nota-stempel-belum { color: #dc2626; background: #fef2f2; }
+        @media (max-width: 560px) {
+            .nota-bayar { flex-direction: column; gap: 4px; text-align: center; }
+        }
+        .btn-aksi-nota { background: #1d4ed8; }
+        .struk-rincian-terbuka { margin-top: 8px; border-top: 1px dashed #bae6fd; }
+        #modalRincian .modal-isi { max-height: 74vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
     </style>
 </head>
 <body>
@@ -764,10 +833,11 @@
                     </div>
                     <div id="uiCashStatus"></div>
                     <div id="uiTunggakan"></div>
-                    <details class="struk-rincian">
-                        <summary><svg class="svgi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg> Lihat rincian penyelesaian ▾</summary>
+                    <!-- Rincian penyelesaian kini SELALU TAMPIL tanpa tombol buka-tutup —
+                         nota detail yang lengkap membuat toggle lama tidak diperlukan. -->
+                    <div class="struk-rincian struk-rincian-terbuka">
                         <div id="uiRincianAlokasi" style="padding:0 2px 8px;"></div>
-                    </details>
+                    </div>
                 </div>
 
                 <div class="baris-tombol" id="barisTombolModal">
@@ -895,6 +965,20 @@
 
 <!-- WADAH TOAST NOTIFIKASI -->
 <div id="toastWrap" class="toast-wrap"></div>
+
+<!-- MODAL RINCIAN NOTA (port dari website) — untuk SEMUA pelanggan -->
+<div id="modalRincian" class="modal" onclick="if(event.target===this) tutupModalNota()">
+    <div class="modal-content-wrapper">
+        <div class="form-box">
+            <div class="modal-kepala">
+                <h3>Rincian Pembayaran</h3>
+                <button class="tombol-tutup" onclick="tutupModalNota()" aria-label="Tutup"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg></button>
+            </div>
+            <div class="modal-isi" id="notaIsi"></div>
+        </div>
+    </div>
+</div>
+
 <script>
     const TARIF_PER_M3 = 2500;
     const BIAYA_BEBAN_STANDAR = 2000;
@@ -1833,7 +1917,374 @@
             home: ikonSvg('<path d="M3 9.5L12 3l9 6.5V20a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 20V9.5z"/><path d="M9 21.5V13h6v8.5"/>')
         };
 
-        function renderTabel() {
+    
+    /* ===== NOTA DETAIL (port dari cf-website 24/12/2026) =====
+       Rincian pembayaran ala nota — banner status, blok per bulan
+       (termasuk baris "Uang diterima (titip)"), dan Rekap Riwayat
+       bulan-per-bulan. Tersedia untuk SEMUA pelanggan (tombol ikon di
+       kartu). Data riwayat dibaca dari seluruh periode tabel RT aktif. */
+    let notaSemuaBaris = [];
+    let notaDaftarPeriode = [];
+    const PANAH = '<svg class="panah-meter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>';
+    // Nama petugas di nota memakai variabel dinamis NAMA_PETUGAS milik aplikasi
+    // (localStorage "pamNamaPetugas") — bukan konstanta keras, supaya nota
+    // selalu mencantumkan petugas yang benar.
+
+    const NAMA_BULAN = {
+        januari: 1, februari: 2, maret: 3, april: 4, mei: 5, juni: 6, juli: 7,
+        agustus: 8, september: 9, oktober: 10, november: 11, desember: 12,
+        january: 1, february: 2, march: 3, may: 5, june: 6, july: 7,
+        august: 8, october: 10, december: 12
+    }
+
+    function kunciPeriodeTeks(teks) {
+        const s = String(teks || "").toLowerCase();
+        let tahun = 0, bulan = 0;
+        const mTahun = s.match(/(20\d{2}|19\d{2})/);
+        if (mTahun) tahun = parseInt(mTahun[1], 10);
+        for (const nm in NAMA_BULAN) {
+            if (s.indexOf(nm) >= 0) { bulan = NAMA_BULAN[nm]; break; }
+        }
+        if (!bulan && mTahun) {
+            // format angka: 2026-06 / 2026/06 (tahun dulu), atau 06-2026 / 06/2026
+            let m = s.match(/20\d{2}\D(\d{1,2})\b/);
+            if (m) bulan = parseInt(m[1], 10);
+            else { m = s.match(/\b(\d{1,2})\D+20\d{2}/); if (m) bulan = parseInt(m[1], 10); }
+        }
+        if (bulan < 1 || bulan > 12) bulan = 0;
+        return { kunci: (tahun || 0) * 12 + (bulan || 0) };
+    }
+
+    const rp = n => 'Rp ' + Math.abs(n).toLocaleString('id-ID');
+
+    function hitungDetailNota(item) {
+        let mLalu = parseFloat(item.meter_awal) || 0;
+        let mKini = parseFloat(item.meter_akhir) || 0;
+        let pemakaian = (mKini - mLalu) > 0 ? (mKini - mLalu) : 0;
+
+        let biayaAir = pemakaian * TARIF_PER_M3;
+        // Beban dibaca dari baris (bukan konstanta) — sejak aturan meter-awal,
+        // bulan pewaris tunggakan menyimpan beban numpuk (2.000 × bulan belum lunas).
+        let beban = parseFloat(item.biaya_beban) || BIAYA_BEBAN_STANDAR;
+        let saldoLalu = parseFloat(item.saldo_lalu) || 0;
+
+        let tagihanBulanIni = biayaAir + beban;
+        let sisaTagihanNet = tagihanBulanIni - saldoLalu;
+
+        let totalHarusBayar = sisaTagihanNet > 0 ? sisaTagihanNet : 0;
+        let cash = parseFloat(item.cash) || 0;
+        let selisihAset = cash - sisaTagihanNet;
+
+        return { pemakaian, biayaAir, beban, saldoLalu, tagihanBulanIni, sisaTagihanNet, totalHarusBayar, cash, selisihAset };
+    }
+
+    function singkatRentang(a, b) {
+        if (a === b) return a;
+        const ta = String(a).trim().split(' '), tb = String(b).trim().split(' ');
+        if (ta.length > 1 && tb.length > 1 && ta[ta.length - 1] === tb[tb.length - 1]) {
+            return ta.slice(0, -1).join(' ') + ' \u2013 ' + b;
+        }
+        return a + ' \u2013 ' + b;
+    }
+
+    function rantaiTunggakanMundur(item) {
+        // Mulai dari periode baris yang DILIHAT (bukan periode aktif) supaya
+        // rantai selalu benar walau dipanggil dari konteks periode lain.
+        const idxItem = notaDaftarPeriode.indexOf(String(item.periode));
+        if (idxItem < 0) return [];
+        const rantai = [];
+        let bottom = num(item.meter_awal); // bawah span bulan terbaru yang sudah diproses
+        let adaDibawa = false;
+        for (let i = idxItem - 1; i >= 0; i--) {
+            const p = notaDaftarPeriode[i];
+            const b = notaSemuaBaris.find(x => x.periode === p && String(x.nama) === String(item.nama));
+            if (!b) break;
+            const info = hitungDetailNota(b);
+            const lunas = b.status === 'Sudah Bayar' && info.selisihAset >= -info.beban;
+            if (lunas) break;
+            if (b.status !== 'Sudah Bayar' && info.sisaTagihanNet <= 0) break;
+            // Span bulan ini menempel ke span yang lebih baru bila akhirnya
+            // melewati bawah span baru (meteran awal baru tidak maju penuh).
+            const dibawa = adaDibawa || num(b.meter_akhir) > bottom;
+            if (dibawa) adaDibawa = true;
+            rantai.unshift({ b, i: info, dibawa });
+        }
+        return rantai;
+    }
+
+    function renderBlokTunggakan(rantai, periodeTujuan) {
+        const namaBulan = p => String(p).trim().split(' ')[0];
+        let html = '', subtotal = 0, totalM3 = 0, pertamaNonAbsorbed = true;
+        rantai.forEach(e => {
+            const b = e.b, i = e.i;
+            if (e.dibawa) {
+                // Bulan yang airnya melekat di span bulan tujuan. Uang yang
+                // pernah diterima di bulan ini TETAP ditampilkan (titip uang)
+                // supaya pelanggan tidak menyangka uangnya hilang.
+                const judulBawa = i.cash > 0 ? 'dibayar sebagian &mdash; titip uang' : 'belum dibayar';
+                const barisTitip = i.cash > 0 ? `<div class="nota-baris"><span>Uang diterima (titip) &mdash; sudah dipakai bulan itu</span><b>${rp(i.cash)}</b></div>` : '';
+                html += `
+                <div class="nota-bulan nota-bulan-dibawa">
+                    <div class="nota-bulan-judul">&#9656; ${b.periode} &mdash; ${judulBawa}</div>
+                    <div class="nota-baris"><span>Meteran</span><b>${b.meter_awal} ${PANAH} ${b.meter_akhir}</b></div>
+                    ${barisTitip}
+                    <div class="nota-baris"><span>Sisa tagihan bulan ini dibawa ke ${periodeTujuan} (meteran awal tidak maju)</span><b>&mdash;</b></div>
+                </div>`;
+                return;
+            }
+            const jumlahBulan = i.biayaAir + i.beban;
+            subtotal += jumlahBulan - i.cash;
+            totalM3 += i.pemakaian;
+            let barisSaldo = '', barisCash = '';
+            // Saldo bawaan (utang/deposit dari SEBELUM rantai) hanya ditampilkan
+            // sekali, di blok pertama yang tidak dibawa — saldo bulan-bulan di
+            // dalam rantai sudah mewakili tagihan bulannya masing-masing.
+            if (pertamaNonAbsorbed) {
+                pertamaNonAbsorbed = false;
+                if (i.saldoLalu !== 0) {
+                    barisSaldo = `<div class="nota-baris"><span>${i.saldoLalu < 0 ? 'Kurang bayar bulan-bulan sebelumnya (ditambahkan)' : 'Deposit bulan-bulan sebelumnya (dikurangkan)'}</span><b>${i.saldoLalu < 0 ? '' : '\u2212 '}${rp(i.saldoLalu)}</b></div>`;
+                    subtotal -= i.saldoLalu;
+                }
+            }
+            if (i.cash > 0) {
+                barisCash = `<div class="nota-baris"><span>Uang diterima (cash)</span><b>${rp(i.cash)}</b></div>`;
+            }
+            html += `
+                <div class="nota-bulan">
+                    <div class="nota-bulan-judul">&#9656; ${b.periode} &mdash; belum dibayar</div>
+                    <div class="nota-baris"><span>Meteran</span><b>${b.meter_awal} ${PANAH} ${b.meter_akhir}</b></div>
+                    <div class="nota-baris"><span>Pemakaian ${i.pemakaian} m&sup3; &times; Rp ${TARIF_PER_M3.toLocaleString('id-ID')}</span><b>${rp(i.biayaAir)}</b></div>
+                    <div class="nota-baris"><span>Biaya beban</span><b>${rp(i.beban)}</b></div>
+                    ${barisSaldo}
+                    ${barisCash}
+                    <div class="nota-baris nota-jumlah"><span>Jumlah ${namaBulan(b.periode)}</span><b>${rp(jumlahBulan)}</b></div>
+                </div>`;
+        });
+        return { html, subtotal, totalM3 };
+    }
+
+    function bukaRincian(item) {
+        const info = hitungDetailNota(item);
+        const rp = n => 'Rp ' + Math.abs(n).toLocaleString('id-ID');
+        const namaBulan = p => String(p).trim().split(' ')[0];
+        /* ===== REKAP RIWAYAT (track record) — bulan-per-bulan pelanggan =====
+           Pelanggan yang titip uang mudah komplain kalau riwayatnya tak
+           terlihat: tabel ini mencatat SETIAP bulan tercatat — meteran, pakai
+           air, uang yang disetor, dan status — dari bulan terlama sampai bulan
+           ini. Sumber: notaSemuaBaris (data RT aktif), urut kronologis. */
+        const idxRiwayat = notaSemuaBaris.map((r, i) => ({ r, i }))
+            .filter(e => String(e.r.nama) === String(item.nama)
+                && kunciPeriodeTeks(e.r.periode).kunci <= kunciPeriodeTeks(item.periode).kunci);
+        idxRiwayat.sort((a, b) => {
+            const ka = kunciPeriodeTeks(a.r.periode).kunci, kb = kunciPeriodeTeks(b.r.periode).kunci;
+            if (ka !== kb) return ka - kb;
+            return a.i - b.i;
+        });
+        const daftarRiwayat = idxRiwayat.map(e => e.r);
+        const totalSetor = daftarRiwayat.reduce((t, r) => t + num(r.cash), 0);
+        let riwayatHtml = '';
+        if (daftarRiwayat.length >= 2) {
+            const barisRiwayat = daftarRiwayat.map(r => {
+                const pakai = Math.max(0, num(r.meter_akhir) - num(r.meter_awal));
+                const kini = r.periode === item.periode;
+                const lunas = r.status === 'Sudah Bayar';
+                return `<tr${kini ? ' class="rw-kini"' : ''}>
+                    <td>${r.periode}${kini ? ' <span class="rw-tanda">(bulan ini)</span>' : ''}</td>
+                    <td class="rw-meter">${num(r.meter_awal)} ${PANAH} ${num(r.meter_akhir)}${pakai ? ` <span class="rw-pakai">${pakai} m&sup3;</span>` : ''}</td>
+                    <td class="rw-uang">${num(r.cash) > 0 ? rp(num(r.cash)) : '&mdash;'}</td>
+                    <td><span class="rw-chip ${lunas ? 'rw-chip-lunas' : 'rw-chip-belum'}">${lunas ? 'Sudah Bayar' : 'Belum Bayar'}</span></td>
+                </tr>`;
+            }).join('');
+            riwayatHtml = `
+                    <div class="nota-riwayat">
+                        <div class="nota-riwayat-judul">Rekap riwayat &mdash; ${daftarRiwayat.length} bulan tercatat</div>
+                        <div class="nota-riwayat-gulir"><table class="tabel-riwayat">
+                            <thead><tr><th>Bulan</th><th>Meteran</th><th>Uang disetor</th><th>Status</th></tr></thead>
+                            <tbody>${barisRiwayat}</tbody>
+                        </table></div>
+                        <div class="nota-baris nota-jumlah"><span>Jumlah uang yang sudah diterima dari pelanggan</span><b>${rp(totalSetor)}</b></div>
+                    </div>`;
+        }
+        const kepala = `
+            <div class="nota-atas">
+                <div class="nota-judul">BUKTI PEMBAYARAN AIR - BPSPAMS TIRTA MAKMUR</div>
+                <div class="nota-sub">${infoRT().judulFile}, SOMOPURO, JOGONALAN</div>
+            </div>`;
+        let html = '';
+
+        if (item.status === 'Sudah Bayar') {
+            /* ===== SUDAH BAYAR — banner hijau "PEMBAYARAN DITERIMA" =====
+               Rincian & sisa utang disamakan dengan aplikasi Petugas:
+               selisihAset = cash - (tagihan - saldoLalu).
+               - Defisit > biaya beban  → blok merah "Sisa utang" (nyusul bulan depan)
+               - Defisit <= beban       → komisi petugas, tidak ditampilkan utang
+               - Surplus                → lebih bayar jadi deposit bulan depan
+               - Tagihan ditutup deposit (totalHarusBayar 0) → banner khusus deposit */
+            const ketSaldo = info.saldoLalu < 0 ? 'Kurang bayar bulan lalu (ditambahkan)'
+                          : info.saldoLalu > 0 ? 'Deposit bulan lalu (dikurangkan)'
+                          : 'Saldo bulan lalu';
+            /* Rincian tunggakan per bulan — pengganti satu baris "Kurang bayar
+               bulan lalu Rp X": telusuri bulan-bulan sebelumnya yang menyisakan
+               utang (Belum Bayar, atau Sudah Bayar defisit / titip uang), tampilkan
+               meteran + jumlah tiap bulan. Total tagihan tetap memakai catatan
+               saldo_lalu (kebenaran uang); blok di bawah hanya rinciannya. */
+            const mundurTgk = info.saldoLalu < 0 ? rantaiTunggakanMundur(item) : [];
+            const hasilTgk = mundurTgk.length ? renderBlokTunggakan(mundurTgk, item.periode) : null;
+            const catatanSelisih = (hasilTgk && hasilTgk.subtotal !== -info.saldoLalu)
+                ? `<div class="nota-baris"><span>Selisih dengan catatan saldo (data bulan lebih lama tidak tersedia)</span><b>${rp(-info.saldoLalu - hasilTgk.subtotal)}</b></div>`
+                : '';
+            const utangSisa = info.selisihAset < 0 ? Math.abs(info.selisihAset) : 0;
+            const lebihBayar = info.selisihAset > 0 ? info.selisihAset : 0;
+            const utangTampak = utangSisa > info.beban; // sama dengan aturan aplikasi Petugas
+
+            let bannerHtml;
+            if (info.totalHarusBayar === 0 && info.sisaTagihanNet < 0) {
+                const sisaDeposit = -info.sisaTagihanNet + info.cash;
+                bannerHtml = `
+                    <div class="nota-banner nota-banner-hijau">
+                        <div class="banner-utama"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.3 2.4 2.4 4.8-5"/></svg>LUNAS &mdash; Ditutup Saldo Deposit</div>
+                        <div class="banner-angka">${rp(info.tagihanBulanIni)}</div>
+                        <div class="banner-sub">Tagihan bulan ini ditutup deposit &mdash; sisa deposit ${rp(sisaDeposit)}</div>
+                    </div>`;
+            } else {
+                bannerHtml = `
+                    <div class="nota-banner nota-banner-hijau">
+                        <div class="banner-utama"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.3 2.4 2.4 4.8-5"/></svg>Pembayaran Diterima</div>
+                        <div class="banner-angka">${rp(info.cash)}</div>
+                        <div class="banner-sub">${utangTampak ? 'Bayar sebagian &mdash; kurangnya nyusul bulan depan' : 'Terima kasih sudah membayar!'}</div>
+                    </div>`;
+            }
+
+            html = `
+            <div class="nota">
+                ${kepala}
+                <div class="nota-badan">
+                    <div class="nota-stempel-baris"><span class="nota-stempel nota-stempel-lunas">LUNAS</span></div>
+                    <div class="nota-identitas">
+                        <div><b>Periode</b> : ${item.periode}</div>
+                        <div><b>Nama Pelanggan</b> : ${item.nama}</div>
+                    </div>
+                    ${bannerHtml}
+                    <div class="nota-baris"><span>Meteran</span><b>${item.meter_awal} ${PANAH} ${item.meter_akhir} (pakai ${info.pemakaian} m&sup3;)</b></div>
+                    <div class="nota-baris"><span>Pemakaian air (${info.pemakaian} m&sup3; &times; Rp ${TARIF_PER_M3.toLocaleString('id-ID')})</span><b>${rp(info.biayaAir)}</b></div>
+                    <div class="nota-baris"><span>Biaya beban</span><b>${rp(info.beban)}</b></div>
+                    ${hasilTgk ? `
+                    <div class="nota-blok-tunggakan">
+                        <div class="nota-blok-judul">Rincian tunggakan &mdash; bulan yang belum dibayar</div>
+                        ${hasilTgk.html}
+                        <div class="nota-baris nota-jumlah"><span>Subtotal tunggakan</span><b>${rp(hasilTgk.subtotal)}</b></div>
+                        ${catatanSelisih}
+                    </div>` : `<div class="nota-baris"><span>${ketSaldo}</span><b>${info.saldoLalu < 0 ? '' : info.saldoLalu > 0 ? '\u2212 ' : ''}${rp(info.saldoLalu)}</b></div>`}
+                    <div class="nota-total"><span>TOTAL TAGIHAN BULAN INI</span><b>${rp(info.totalHarusBayar)}</b></div>
+                    <div class="nota-bayar">
+                        <span>Uang diterima (cash)</span><b>${rp(info.cash)}</b>
+                    </div>
+                    ${utangTampak ? `
+                    <div class="nota-banner nota-banner-merah" style="margin-top:10px; margin-bottom:0;">
+                        <div class="banner-utama"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V13"/><path d="M12 16.5h.01"/></svg>Sisa Utang &mdash; Nyusul Bulan Depan</div>
+                        <div class="banner-angka">${rp(utangSisa)}</div>
+                        <div class="banner-sub">Cash kurang dari total tagihan &mdash; sama dengan catatan aplikasi Petugas</div>
+                    </div>` : ''}
+                    ${lebihBayar > 0 ? `
+                    <div class="nota-bayar" style="background:#f0fdf4; border-color:#bbf7d0; margin-top:10px;">
+                        <span>Lebih bayar &mdash; jadi deposit bulan depan</span><b>${rp(lebihBayar)}</b>
+                    </div>` : ''}
+                    ${riwayatHtml}
+                    <div class="nota-petugas">
+                        Petugas pemungut yang bertanggung jawab: <b>( ${NAMA_PETUGAS} )</b>
+                    </div>
+                </div>
+            </div>`;
+        } else {
+            /* ===== BELUM BAYAR — blok per bulan + jumlah tiap bulan =====
+               Rantai = bulan aktif + bulan-bulan sebelumnya yang menyisakan utang,
+               TERMASUK bulan "Sudah Bayar" yang masih defisit (titip uang).
+               Total = jumlah tagihan bulan-bulan yang tidak dibawa lewat meteran,
+               ditambah utang / dikurangi deposit bawaan (saldo_lalu blok pertama).
+               Blok "dibawa" hanya catatan meteran: uangnya sudah menjadi bagian
+               span bulan aktif karena meteran awal tidak maju. */
+            const rantai = [...rantaiTunggakanMundur(item), { b: item, i: info, dibawa: false }];
+            const hasil = renderBlokTunggakan(rantai, item.periode);
+            let total = hasil.subtotal;
+            if (total < 0) total = 0; // deposit menutup semua tagihan
+            const subSaldo = total === 0 ? ' &mdash; deposit menutup semua tagihan' : '';
+
+            const rentang = rantai.length > 1
+                ? singkatRentang(rantai[0].b.periode, rantai[rantai.length - 1].b.periode)
+                : rantai[0].b.periode;
+            // Uang titip yang pernah diterima di bulan-bulan rantai — ditampilkan
+            // di sub-banner supaya pelanggan melihat uangnya tidak menghilang.
+            const totalTitipRantai = rantai.reduce((t, e) => t + num(e.i.cash), 0);
+            const subTitip = totalTitipRantai > 0 ? ` &middot; uang titip yang sudah diterima: <b>${rp(totalTitipRantai)}</b>` : '';
+
+            html = `
+            <div class="nota">
+                ${kepala}
+                <div class="nota-badan">
+                    <div class="nota-stempel-baris"><span class="nota-stempel nota-stempel-belum">BELUM LUNAS</span></div>
+                    <div class="nota-identitas">
+                        <div><b>Periode</b> : ${item.periode}</div>
+                        <div><b>Nama Pelanggan</b> : ${item.nama}</div>
+                    </div>
+                    <div class="nota-banner nota-banner-merah">
+                        <div class="banner-utama"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V13"/><path d="M12 16.5h.01"/></svg>Total Harus Dibayar Sekarang</div>
+                        <div class="banner-angka">${rp(total)}</div>
+                        <div class="banner-sub">${rantai.length} bulan belum tuntas: ${rentang} (${hasil.totalM3} m&sup3;)${subSaldo}${subTitip}</div>
+                    </div>
+                    ${hasil.html}
+                    <div class="nota-total"><span>TOTAL SEMUA (${hasil.totalM3} m&sup3;)</span><b>${rp(total)}</b></div>
+                    ${riwayatHtml}
+                    <div class="nota-petugas">
+                        Petugas pemungut yang bertanggung jawab: <b>( ${NAMA_PETUGAS} )</b>
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        document.getElementById('notaIsi').innerHTML = html;
+        document.getElementById('modalRincian').style.display = 'block';
+    }
+
+    // Buka nota untuk pelanggan ke-index pada periode yang dilihat.
+    async function bukaNotaPelanggan(index) {
+        const item = excelData[index];
+        if (!item) return;
+        try {
+            // Seluruh baris RT aktif (semua periode) — bentuk kolom sama dengan
+            // website (nama, meter_awal, ...) sehingga fungsi nota langsung jalan.
+            notaSemuaBaris = await dbBaca('*', null, 5000, 'id');
+            if (!notaSemuaBaris.length) {
+                showToast(IK.alert + " Database kosong — tidak ada yang bisa dirinci.", "gagal");
+                return;
+            }
+            const unik = [];
+            notaSemuaBaris.forEach(r => {
+                if (r.periode && unik.indexOf(r.periode) < 0) unik.push(r.periode);
+            });
+            unik.sort((a, b) => kunciPeriodeTeks(a).kunci - kunciPeriodeTeks(b).kunci);
+            notaDaftarPeriode = unik;
+            // Baris pelanggan pada periode YANG DILIHAT — pakai catatan database
+            // bila ada; kalau belum dicatat, bentuk dari excelData (UPPERCASE).
+            const teksPeriode = getPeriodeText();
+            const barisDb = notaSemuaBaris.find(r => String(r.nama) === String(item.NAMA) && r.periode === teksPeriode);
+            const itemNota = barisDb || {
+                periode: teksPeriode,
+                nama: item.NAMA,
+                meter_awal: item.METER_AWAL,
+                meter_akhir: item.METER_AKHIR,
+                cash: item.CASH,
+                biaya_beban: item.BIAYA_BEBAN,
+                saldo_lalu: item.SALDO_LALU,
+                status: item.STATUS
+            };
+            bukaRincian(itemNota);
+        } catch (err) {
+            showToast(IK.alert + " Gagal membuka rincian: " + (err.message || err), "gagal");
+        }
+    }
+    function tutupModalNota() { document.getElementById('modalRincian').style.display = 'none'; }
+
+    function renderTabel() {
         const wadah = document.getElementById('tabelBody');
         if (!wadah) return;
         wadah.innerHTML = '';
@@ -1921,6 +2372,7 @@
                     <span class="pel-nomor">${index + 1}</span>
                     <span class="pel-nama" title="${item.NAMA}">${item.NAMA}</span>
                     ${statusMiniHtml}
+                    <button class="btn-aksi btn-aksi-nota" onclick="bukaNotaPelanggan(${index})" title="Lihat rincian pembayaran (nota)">${IK.card}</button>
                     <button class="btn-aksi ${kelasAksi}" onclick="bukaModal(${index}${arguAksi})">${labelAksi}</button>
                 </div>
                 <div class="pel-bawah">
