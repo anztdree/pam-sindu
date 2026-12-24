@@ -1,13 +1,13 @@
 -- Backup Database BPSPAMS Tirta Makmur - SINDUHARJO 08/04 & 09/04
 -- Berisi data SEMUA RT (RT 08 + RT 09) — 1 file, 2 tabel.
--- Dibuat: 4/12/2026, 18.21.38
--- Total baris: 394
--- Pemakaian: file ini untuk diupload ke Website lewat Menu Import .sql
--- ke Database (periode yang sama DIGANTI, periode lain tetap aman).
--- Pemulihan aplikasi Petugas memakai file .db hasil Export
--- (Menu Admin > Import).
+-- Dibuat: 24/12/2026, 17.51.20
+-- Total baris: 470
+-- Pemakaian: diupload ke Website (Menu Import .sql ke Database,
+-- periode yang sama DIGANTI, periode lain tetap aman) ATAU
+-- dipakai memulihkan aplikasi Petugas (Import Data Lama:
+-- pilih file .sql ini).
 
--- RT 08 (transaksi_pelanggan_rt08): 270 baris
+-- RT 08 (transaksi_pelanggan_rt08): 315 baris
 INSERT INTO `transaksi_pelanggan_rt08` (`periode`, `nama`, `meter_awal`, `meter_akhir`, `cash`, `biaya_beban`, `saldo_lalu`, `status`) VALUES
 ('Juni 2026', 'HARTOYO', 18, 18, 2000, 2000, 0, 'Sudah Bayar'),
 ('Juni 2026', 'SUPOYO', 10, 10, 2000, 2000, 0, 'Sudah Bayar'),
@@ -278,9 +278,54 @@ INSERT INTO `transaksi_pelanggan_rt08` (`periode`, `nama`, `meter_awal`, `meter_
 ('November 2026', 'SUWARNI', 219, 221, 7000, 2000, 0, 'Sudah Bayar'),
 ('November 2026', 'TRI W', 744, 751, 20000, 2000, 0, 'Sudah Bayar'),
 ('November 2026', 'TRIYANTO', 76, 76, 8000, 2000, -6000, 'Sudah Bayar'),
-('November 2026', 'WAGIYO', 25, 25, 2000, 2000, 0, 'Sudah Bayar');
+('November 2026', 'WAGIYO', 25, 25, 2000, 2000, 0, 'Sudah Bayar'),
+('Desember 2026', 'ABDULLAH', 56, 57, 0, 2000, 0, 'Belum Bayar'),
+('Desember 2026', 'ADIT', 101, 107, 0, 2000, 0, 'Belum Bayar'),
+('Desember 2026', 'AGUS', 57, 57, 6000, 4000, -2000, 'Sudah Bayar'),
+('Desember 2026', 'ANI', 672, 695, 0, 2000, 0, 'Belum Bayar'),
+('Desember 2026', 'ATIK', 22, 22, 0, 10000, -4000, 'Belum Bayar'),
+('Desember 2026', 'BAMBANG PARLIS', 204, 208, 0, 2000, 0, 'Belum Bayar'),
+('Desember 2026', 'BOWO', 1, 1, 0, 10000, -4000, 'Belum Bayar'),
+('Desember 2026', 'BU IS < TOL >', 2498, 2555, 31000, 6000, 0, 'Sudah Bayar'),
+('Desember 2026', 'BU SITI', 1, 1, 0, 2000, 0, 'Belum Bayar'),
+('Desember 2026', 'CANDRA', 1415, 1439, 0, 2000, 0, 'Belum Bayar'),
+('Desember 2026', 'DAKIMAH', 838, 852, 0, 2000, 0, 'Belum Bayar'),
+('Desember 2026', 'ENI < OUTLET >', 334, 341, 0, 2000, 0, 'Belum Bayar'),
+('Desember 2026', 'ERTA', 12, 12, 0, 6000, -2000, 'Belum Bayar'),
+('Desember 2026', 'GAGAN < BENGKEL >', 243, 250, 0, 2000, 0, 'Belum Bayar'),
+('Desember 2026', 'GALIH < LAMPU >', 307, 317, 0, 2000, 0, 'Belum Bayar'),
+('Desember 2026', 'HARTOYO', 18, 18, 2000, 2000, 0, 'Sudah Bayar'),
+('Desember 2026', 'HERU', 1, 1, 0, 2000, 2000, 'Sudah Bayar'),
+('Desember 2026', 'ISBAROH', 281, 285, 0, 2000, 0, 'Belum Bayar'),
+('Desember 2026', 'ISKAK KISNO', 298, 303, 0, 2000, 0, 'Belum Bayar'),
+('Desember 2026', 'KATIYO', 555, 561, 0, 2000, 0, 'Belum Bayar'),
+('Desember 2026', 'KISWANTO', 74, 74, 0, 2000, 0, 'Belum Bayar'),
+('Desember 2026', 'LEGIMAN / TINAH', 235, 240, 0, 2000, 0, 'Belum Bayar'),
+('Desember 2026', 'MADRIM', 703, 722, 0, 2000, 0, 'Belum Bayar'),
+('Desember 2026', 'MARNI SATE', 85, 85, 0, 2000, 0, 'Belum Bayar'),
+('Desember 2026', 'MULYONO', 166, 170, 0, 2000, 0, 'Belum Bayar'),
+('Desember 2026', 'NARTI', 310, 344, 0, 4000, 500, 'Belum Bayar'),
+('Desember 2026', 'NDARI < OLEH - OLEH >', 891, 902, 0, 2000, 0, 'Belum Bayar'),
+('Desember 2026', 'NGATIRAN', 106, 109, 0, 6000, 0, 'Belum Bayar'),
+('Desember 2026', 'NUR W', 16, 16, 2000, 2000, 0, 'Sudah Bayar'),
+('Desember 2026', 'RINI', 742, 756, 0, 2000, 0, 'Belum Bayar'),
+('Desember 2026', 'SARPAN', 304, 310, 0, 2000, 0, 'Belum Bayar'),
+('Desember 2026', 'SUCI < PIJAT >', 487, 495, 40000, 2000, 17000, 'Sudah Bayar'),
+('Desember 2026', 'SUGINO', 116, 116, 2000, 2000, 0, 'Sudah Bayar'),
+('Desember 2026', 'SUHAR < ADEK >', 2126, 2186, 0, 2000, 0, 'Belum Bayar'),
+('Desember 2026', 'SUKINO', 102, 104, 0, 2000, 0, 'Belum Bayar'),
+('Desember 2026', 'SUMARNO', 87, 90, 0, 6000, -2000, 'Belum Bayar'),
+('Desember 2026', 'SUPOYO', 10, 10, 0, 2000, -2000, 'Belum Bayar'),
+('Desember 2026', 'SUPRAPTI', 5, 5, 0, 2000, 0, 'Belum Bayar'),
+('Desember 2026', 'SUPRIYONO < TAMBAL BAN >', 172, 172, 0, 2000, 0, 'Belum Bayar'),
+('Desember 2026', 'SUTARNO', 419, 423, 0, 2000, 0, 'Belum Bayar'),
+('Desember 2026', 'SUTOPO', 1, 1, 0, 2000, 0, 'Belum Bayar'),
+('Desember 2026', 'SUWARNI', 221, 223, 0, 2000, 0, 'Belum Bayar'),
+('Desember 2026', 'TRI W', 751, 758, 0, 2000, 500, 'Belum Bayar'),
+('Desember 2026', 'TRIYANTO', 76, 76, 0, 2000, 0, 'Belum Bayar'),
+('Desember 2026', 'WAGIYO', 25, 25, 0, 2000, 0, 'Belum Bayar');
 
--- RT 09 (transaksi_pelanggan_rt09): 124 baris
+-- RT 09 (transaksi_pelanggan_rt09): 155 baris
 INSERT INTO `transaksi_pelanggan_rt09` (`periode`, `nama`, `meter_awal`, `meter_akhir`, `cash`, `biaya_beban`, `saldo_lalu`, `status`) VALUES
 ('Agustus 2026', 'SRI WURYANI (NYENIK)', 154, 155, 4500, 2000, 0, 'Sudah Bayar'),
 ('Agustus 2026', 'SUPRIHATIN / WANTO', 653, 660, 19500, 2000, 0, 'Sudah Bayar'),
@@ -405,4 +450,35 @@ INSERT INTO `transaksi_pelanggan_rt09` (`periode`, `nama`, `meter_awal`, `meter_
 ('November 2026', 'TRI SUTRISNO', 114, 114, 0, 2000, -4000, 'Belum Bayar'),
 ('November 2026', 'TUKINI', 12, 0, 6000, 2000, -4000, 'Sudah Bayar'),
 ('November 2026', 'UMMADI JONED', 308, 315, 19500, 2000, 0, 'Sudah Bayar'),
-('November 2026', 'WINARNO', 329, 329, 4000, 2000, -2000, 'Sudah Bayar');
+('November 2026', 'WINARNO', 329, 329, 4000, 2000, -2000, 'Sudah Bayar'),
+('Desember 2026', 'ACHMAD S', 769, 784, 0, 2000, 0, 'Belum Bayar'),
+('Desember 2026', 'ARJO / SUWOTO', 134, 151, 0, 6000, 500, 'Belum Bayar'),
+('Desember 2026', 'B PARNO', 147, 147, 0, 2000, 0, 'Belum Bayar'),
+('Desember 2026', 'BANDUNG', 664, 664, 0, 2000, 0, 'Belum Bayar'),
+('Desember 2026', 'DARMO KASDI', 150, 150, 0, 2000, 0, 'Belum Bayar'),
+('Desember 2026', 'ENDRI RAMADHAN', 400, 423, 0, 2000, 0, 'Belum Bayar'),
+('Desember 2026', 'HARIYANA', 222, 224, 0, 2000, 0, 'Belum Bayar'),
+('Desember 2026', 'HARJONO/ SENTOT', 695, 704, 0, 4000, 0, 'Belum Bayar'),
+('Desember 2026', 'JIMAN / AYU', 447, 450, 0, 2000, 0, 'Belum Bayar'),
+('Desember 2026', 'LUSIA WARTI', 1935, 1935, 0, 2000, 0, 'Belum Bayar'),
+('Desember 2026', 'MARTINI', 199, 214, 0, 2000, 0, 'Belum Bayar'),
+('Desember 2026', 'MULYONO', 151, 154, 0, 2000, 0, 'Belum Bayar'),
+('Desember 2026', 'NGATIMIN', 232, 235, 0, 2000, 0, 'Belum Bayar'),
+('Desember 2026', 'PARIYATUN', 1, 1, 0, 2000, 0, 'Belum Bayar'),
+('Desember 2026', 'RINA', 97, 103, 0, 2000, 0, 'Belum Bayar'),
+('Desember 2026', 'RUBIYANTO', 271, 275, 0, 2000, 0, 'Belum Bayar'),
+('Desember 2026', 'SRI SUBEKTI', 186, 215, 0, 8000, 0, 'Belum Bayar'),
+('Desember 2026', 'SRI WURYANI (NYENIK)', 155, 157, 0, 4000, -2000, 'Belum Bayar'),
+('Desember 2026', 'SUBAGYO', 294, 300, 0, 2000, 0, 'Belum Bayar'),
+('Desember 2026', 'SUGIMIN', 388, 392, 0, 2000, 0, 'Belum Bayar'),
+('Desember 2026', 'SUHARTINI / HENI', 501, 508, 0, 2000, 0, 'Belum Bayar'),
+('Desember 2026', 'SUMITRO', 279, 282, 0, 2000, 0, 'Belum Bayar'),
+('Desember 2026', 'SUMIYEM EKO', 184, 185, 0, 2000, 0, 'Belum Bayar'),
+('Desember 2026', 'SUPRIHATIN / WANTO', 674, 691, 46500, 4000, 0, 'Sudah Bayar'),
+('Desember 2026', 'SURANTO', 431, 433, 0, 2000, 0, 'Belum Bayar'),
+('Desember 2026', 'SURONO', 70, 72, 0, 4000, 0, 'Belum Bayar'),
+('Desember 2026', 'SUROSO', 840, 853, 0, 2000, 0, 'Belum Bayar'),
+('Desember 2026', 'TRI SUTRISNO', 114, 114, 0, 6000, -2000, 'Belum Bayar'),
+('Desember 2026', 'TUKINI', 12, 12, 0, 2000, 0, 'Belum Bayar'),
+('Desember 2026', 'UMMADI JONED', 315, 321, 0, 2000, 0, 'Belum Bayar'),
+('Desember 2026', 'WINARNO', 329, 329, 0, 2000, 0, 'Belum Bayar');
