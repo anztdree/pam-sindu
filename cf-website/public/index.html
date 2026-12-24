@@ -1530,11 +1530,17 @@
         rantai.forEach(e => {
             const b = e.b, i = e.i;
             if (e.dibawa) {
+                // Bulan yang airnya melekat di span bulan tujuan. Uang yang
+                // pernah diterima di bulan ini TETAP ditampilkan (titip uang)
+                // supaya pelanggan tidak menyangka uangnya hilang.
+                const judulBawa = i.cash > 0 ? 'dibayar sebagian &mdash; titip uang' : 'belum dibayar';
+                const barisTitip = i.cash > 0 ? `<div class="nota-baris"><span>Uang diterima (titip) &mdash; sudah dipakai bulan itu</span><b>${rp(i.cash)}</b></div>` : '';
                 html += `
                 <div class="nota-bulan nota-bulan-dibawa">
-                    <div class="nota-bulan-judul">&#9656; ${b.periode} &mdash; belum dibayar</div>
+                    <div class="nota-bulan-judul">&#9656; ${b.periode} &mdash; ${judulBawa}</div>
                     <div class="nota-baris"><span>Meteran</span><b>${b.meter_awal} ${PANAH} ${b.meter_akhir}</b></div>
-                    <div class="nota-baris"><span>Tunggakan bulan ini dibawa ke ${periodeTujuan} (meteran awal tidak maju)</span><b>&mdash;</b></div>
+                    ${barisTitip}
+                    <div class="nota-baris"><span>Sisa tagihan bulan ini dibawa ke ${periodeTujuan} (meteran awal tidak maju)</span><b>&mdash;</b></div>
                 </div>`;
                 return;
             }
@@ -1718,6 +1724,10 @@
             const rentang = rantai.length > 1
                 ? singkatRentang(rantai[0].b.periode, rantai[rantai.length - 1].b.periode)
                 : rantai[0].b.periode;
+            // Uang titip yang pernah diterima di bulan-bulan rantai — ditampilkan
+            // di sub-banner supaya pelanggan melihat uangnya tidak menghilang.
+            const totalTitipRantai = rantai.reduce((t, e) => t + num(e.i.cash), 0);
+            const subTitip = totalTitipRantai > 0 ? ` &middot; uang titip yang sudah diterima: <b>${rp(totalTitipRantai)}</b>` : '';
 
             html = `
             <div class="nota">
@@ -1731,7 +1741,7 @@
                     <div class="nota-banner nota-banner-merah">
                         <div class="banner-utama"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V13"/><path d="M12 16.5h.01"/></svg>Total Harus Dibayar Sekarang</div>
                         <div class="banner-angka">${rp(total)}</div>
-                        <div class="banner-sub">${rantai.length} bulan belum dibayar: ${rentang} (${hasil.totalM3} m&sup3;)${subSaldo}</div>
+                        <div class="banner-sub">${rantai.length} bulan belum tuntas: ${rentang} (${hasil.totalM3} m&sup3;)${subSaldo}${subTitip}</div>
                     </div>
                     ${hasil.html}
                     <div class="nota-total"><span>TOTAL SEMUA (${hasil.totalM3} m&sup3;)</span><b>${rp(total)}</b></div>
