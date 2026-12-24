@@ -1530,17 +1530,35 @@
         rantai.forEach(e => {
             const b = e.b, i = e.i;
             if (e.dibawa) {
-                // Bulan yang airnya melekat di span bulan tujuan. Uang yang
-                // pernah diterima di bulan ini TETAP ditampilkan (titip uang)
-                // supaya pelanggan tidak menyangka uangnya hilang.
-                const judulBawa = i.cash > 0 ? 'dibayar sebagian &mdash; titip uang' : 'belum dibayar';
-                const barisTitip = i.cash > 0 ? `<div class="nota-baris"><span>Uang diterima (titip) &mdash; sudah dipakai bulan itu</span><b>${rp(i.cash)}</b></div>` : '';
+                // Bulan yang airnya melekat di span bulan tujuan. Angka asli
+                // bulan ini TETAP ditampilkan supaya kejadian khusus (titip
+                // uang, belum bayar, deposit) terbaca jelas — tapi tidak
+                // dijumlah ke total (aturan meter-awal, cegah hitung dobel).
+                const kurangBawaan = i.saldoLalu < 0 ? `<div class="nota-baris"><span>Kurang bayar bulan-bulan sebelumnya</span><b>${rp(i.saldoLalu)}</b></div>` : '';
+                const depositBawaan = i.saldoLalu > 0 ? `<div class="nota-baris"><span>Deposit bulan-bulan sebelumnya</span><b>&minus; ${rp(i.saldoLalu)}</b></div>` : '';
+                const barisTitip = i.cash > 0 ? `<div class="nota-baris"><span>Uang diterima (titip uang)</span><b>${rp(i.cash)}</b></div>` : '';
+                let catatanUang = '';
+                if (i.cash > 0) {
+                    const kelebihan = i.cash - i.tagihanBulanIni;
+                    const kurang = i.saldoLalu < 0 ? -i.saldoLalu : 0;
+                    if (kelebihan > kurang) {
+                        catatanUang = `<div class="nota-baris"><span>Kelebihan ${rp(kelebihan - kurang)} dipakai jadi deposit bulan berikutnya</span><b>&mdash;</b></div>`;
+                    } else if (kelebihan > 0) {
+                        catatanUang = `<div class="nota-baris"><span>Kelebihan ${rp(kelebihan)} dipakai menutup bulan-bulan sebelumnya</span><b>&mdash;</b></div>`;
+                    }
+                }
+                const judulBawa = i.cash > 0
+                    ? (i.cash < i.tagihanBulanIni ? `dibayar sebagian &mdash; titip uang ${rp(i.cash)}` : `titip uang ${rp(i.cash)} diterima`)
+                    : `belum dibayar &mdash; tagihan ${rp(i.tagihanBulanIni)}`;
                 html += `
                 <div class="nota-bulan nota-bulan-dibawa">
                     <div class="nota-bulan-judul">&#9656; ${b.periode} &mdash; ${judulBawa}</div>
-                    <div class="nota-baris"><span>Meteran</span><b>${b.meter_awal} ${PANAH} ${b.meter_akhir}</b></div>
+                    <div class="nota-baris"><span>Meteran (pemakaian ${i.pemakaian} m&sup3; tercatat)</span><b>${b.meter_awal} ${PANAH} ${b.meter_akhir}</b></div>
+                    ${kurangBawaan}
+                    ${depositBawaan}
+                    <div class="nota-baris"><span>Tagihan ${namaBulan(b.periode)} (air + beban)</span><b>${rp(i.tagihanBulanIni)}</b></div>
                     ${barisTitip}
-                    <div class="nota-baris"><span>Sisa tagihan dibawa ke ${periodeTujuan} (meteran awal tidak maju)</span><b>&mdash;</b></div>
+                    ${catatanUang}
                 </div>`;
                 return;
             }

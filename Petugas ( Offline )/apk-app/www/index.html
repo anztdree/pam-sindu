@@ -283,10 +283,12 @@
         .pesan-tunggakan .kt-total { display: flex; justify-content: space-between; gap: 10px; font-size: .95rem; font-weight: 800; border-top: 2px solid #f59e0b; margin-top: 4px; padding-top: 6px; }
         .pesan-tunggakan .kt-catatan { margin-top: 6px; font-size: .76rem; line-height: 1.45; color: #92400e; }
         .pesan-tunggakan .kt-catatan b { color: #78350f; }
-        /* baris 1: nomor + nama + status + tombol */
-        .pel-atas { display: flex; align-items: center; gap: 7px; min-width: 0; }
+        /* baris 1: nomor + nama + status + tombol. flex-wrap WAJIB: kalau
+           baris sempit (ponsel + 3 tombol), tombol turun ke baris kedua —
+           nama tidak boleh tergencet sampai pecah per huruf (bug v1.8). */
+        .pel-atas { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; min-width: 0; }
         .pel-nama {
-            flex: 1 1 auto; min-width: 0; font-weight: 800; font-size: 1rem; line-height: 1.3; color: var(--teks);
+            flex: 1 1 160px; min-width: 0; font-weight: 800; font-size: 1rem; line-height: 1.3; color: var(--teks);
             letter-spacing: .2px; white-space: normal; overflow-wrap: anywhere;
         }
         /* Task 31: badge Premium Duo (Varian F) — gradient gelap + medali putih, senada tombol modal */
@@ -2018,17 +2020,35 @@
         rantai.forEach(e => {
             const b = e.b, i = e.i;
             if (e.dibawa) {
-                // Bulan yang airnya melekat di span bulan tujuan. Uang yang
-                // pernah diterima di bulan ini TETAP ditampilkan (titip uang)
-                // supaya pelanggan tidak menyangka uangnya hilang.
-                const judulBawa = i.cash > 0 ? 'dibayar sebagian &mdash; titip uang' : 'belum dibayar';
-                const barisTitip = i.cash > 0 ? `<div class="nota-baris"><span>Uang diterima (titip) &mdash; sudah dipakai bulan itu</span><b>${rp(i.cash)}</b></div>` : '';
+                // Bulan yang airnya melekat di span bulan tujuan. Angka asli
+                // bulan ini TETAP ditampilkan supaya kejadian khusus (titip
+                // uang, belum bayar, deposit) terbaca jelas — tapi tidak
+                // dijumlah ke total (aturan meter-awal, cegah hitung dobel).
+                const kurangBawaan = i.saldoLalu < 0 ? `<div class="nota-baris"><span>Kurang bayar bulan-bulan sebelumnya</span><b>${rp(i.saldoLalu)}</b></div>` : '';
+                const depositBawaan = i.saldoLalu > 0 ? `<div class="nota-baris"><span>Deposit bulan-bulan sebelumnya</span><b>&minus; ${rp(i.saldoLalu)}</b></div>` : '';
+                const barisTitip = i.cash > 0 ? `<div class="nota-baris"><span>Uang diterima (titip uang)</span><b>${rp(i.cash)}</b></div>` : '';
+                let catatanUang = '';
+                if (i.cash > 0) {
+                    const kelebihan = i.cash - i.tagihanBulanIni;
+                    const kurang = i.saldoLalu < 0 ? -i.saldoLalu : 0;
+                    if (kelebihan > kurang) {
+                        catatanUang = `<div class="nota-baris"><span>Kelebihan ${rp(kelebihan - kurang)} dipakai jadi deposit bulan berikutnya</span><b>&mdash;</b></div>`;
+                    } else if (kelebihan > 0) {
+                        catatanUang = `<div class="nota-baris"><span>Kelebihan ${rp(kelebihan)} dipakai menutup bulan-bulan sebelumnya</span><b>&mdash;</b></div>`;
+                    }
+                }
+                const judulBawa = i.cash > 0
+                    ? (i.cash < i.tagihanBulanIni ? `dibayar sebagian &mdash; titip uang ${rp(i.cash)}` : `titip uang ${rp(i.cash)} diterima`)
+                    : `belum dibayar &mdash; tagihan ${rp(i.tagihanBulanIni)}`;
                 html += `
                 <div class="nota-bulan nota-bulan-dibawa">
                     <div class="nota-bulan-judul">&#9656; ${b.periode} &mdash; ${judulBawa}</div>
-                    <div class="nota-baris"><span>Meteran</span><b>${b.meter_awal} ${PANAH} ${b.meter_akhir}</b></div>
+                    <div class="nota-baris"><span>Meteran (pemakaian ${i.pemakaian} m&sup3; tercatat)</span><b>${b.meter_awal} ${PANAH} ${b.meter_akhir}</b></div>
+                    ${kurangBawaan}
+                    ${depositBawaan}
+                    <div class="nota-baris"><span>Tagihan ${namaBulan(b.periode)} (air + beban)</span><b>${rp(i.tagihanBulanIni)}</b></div>
                     ${barisTitip}
-                    <div class="nota-baris"><span>Sisa tagihan dibawa ke ${periodeTujuan} (meteran awal tidak maju)</span><b>&mdash;</b></div>
+                    ${catatanUang}
                 </div>`;
                 return;
             }

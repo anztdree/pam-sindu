@@ -32,4 +32,4 @@ if jumlah != 1:
 
 WORKER.write_text(baru, encoding="utf-8")
 print(f"OK: {len(html)} karakter html -> {len(b64)} karakter base64 tertanam di {WORKER.name}")
-print("Cek cepat:", "Uang diterima (titip)" in html and "belum tuntas" in html and "bulan tercatat" not in html and "titip ADA & tabel riwayat memang sudah dihapus" or "PERIKSA MANUAL")
+print("Cek cepat:", "Uang diterima (titip uang)" in html and "belum tuntas" in html and "bulan tercatat" not in html and "titip ADA & tabel riwayat memang sudah dihapus" or "PERIKSA MANUAL")
