@@ -369,6 +369,24 @@
         .nota-blok-tunggakan { border: 1px dashed #fca5a5; border-radius: 9px; padding: 8px 10px; margin: 8px 0; background: #fff7f7; }
         .nota-blok-judul { font-weight: 900; font-size: .8rem; color: #b91c1c; margin-bottom: 6px; letter-spacing: .2px; }
         .nota-bulan-judul { font-weight: 900; font-size: .82rem; color: #b91c1c; letter-spacing: .2px; }
+        /* Rekap riwayat (track record) pelanggan di nota — bulan-per-bulan.
+           Menjawab komplain "orang titip": terlihat jelas bulan apa saja uang
+           disetor, berapa, dan status tiap bulannya. */
+        .nota-riwayat { border: 1px dashed #fcd34d; border-radius: 9px; padding: 8px 10px; margin: 10px 0 0; background: #fffbeb; }
+        .nota-riwayat-judul { font-weight: 900; font-size: .8rem; color: #92400e; margin-bottom: 6px; letter-spacing: .2px; }
+        .nota-riwayat-gulir { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        .tabel-riwayat { width: 100%; border-collapse: collapse; font-size: .72rem; min-width: 340px; }
+        .tabel-riwayat th { text-align: left; font-size: .66rem; text-transform: uppercase; letter-spacing: .4px; color: #92400e; padding: 3px 6px; border-bottom: 1.5px solid #fcd34d; white-space: nowrap; }
+        .tabel-riwayat td { padding: 4px 6px; border-bottom: 1px dashed #fde68a; vertical-align: top; font-variant-numeric: tabular-nums; }
+        .tabel-riwayat tr:last-child td { border-bottom: 0; }
+        .tabel-riwayat .rw-kini td { background: #fef3c7; font-weight: 800; }
+        .tabel-riwayat .rw-meter { white-space: nowrap; }
+        .tabel-riwayat .rw-pakai { color: #64748b; font-weight: 700; }
+        .tabel-riwayat .rw-uang { white-space: nowrap; text-align: right; font-weight: 800; color: #047857; }
+        .rw-tanda { font-size: .64rem; color: #92400e; font-weight: 800; }
+        .rw-chip { display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: .64rem; font-weight: 800; white-space: nowrap; }
+        .rw-chip-lunas { background: #d1fae5; color: #047857; border: 1px solid #a7f3d0; }
+        .rw-chip-belum { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
         .nota-baris { display: flex; justify-content: space-between; gap: 10px; font-size: .84rem; padding: 2px 0 0 12px; }
         .nota-baris b { font-variant-numeric: tabular-nums; white-space: nowrap; }
         .nota-jumlah { border-top: 1px dashed #cbd5e1; margin-top: 4px; padding-top: 4px; font-weight: 800; }
@@ -1555,6 +1573,44 @@
         const info = hitungDetailPelanggan(item);
         const rp = n => 'Rp ' + Math.abs(n).toLocaleString('id-ID');
         const namaBulan = p => String(p).trim().split(' ')[0];
+        /* ===== REKAP RIWAYAT (track record) — bulan-per-bulan pelanggan =====
+           Pelanggan yang titip uang mudah komplain kalau riwayatnya tak
+           terlihat: tabel ini mencatat SETIAP bulan tercatat — meteran, pakai
+           air, uang yang disetor, dan status — dari bulan terlama sampai bulan
+           ini. Sumber: semuaBaris (data RT aktif), urut kronologis. */
+        const idxRiwayat = semuaBaris.map((r, i) => ({ r, i }))
+            .filter(e => String(e.r.nama) === String(item.nama)
+                && kunciPeriode(e.r.periode).kunci <= kunciPeriode(item.periode).kunci);
+        idxRiwayat.sort((a, b) => {
+            const ka = kunciPeriode(a.r.periode).kunci, kb = kunciPeriode(b.r.periode).kunci;
+            if (ka !== kb) return ka - kb;
+            return a.i - b.i;
+        });
+        const daftarRiwayat = idxRiwayat.map(e => e.r);
+        const totalSetor = daftarRiwayat.reduce((t, r) => t + num(r.cash), 0);
+        let riwayatHtml = '';
+        if (daftarRiwayat.length >= 2) {
+            const barisRiwayat = daftarRiwayat.map(r => {
+                const pakai = Math.max(0, num(r.meter_akhir) - num(r.meter_awal));
+                const kini = r.periode === item.periode;
+                const lunas = r.status === 'Sudah Bayar';
+                return `<tr${kini ? ' class="rw-kini"' : ''}>
+                    <td>${r.periode}${kini ? ' <span class="rw-tanda">(bulan ini)</span>' : ''}</td>
+                    <td class="rw-meter">${num(r.meter_awal)} ${PANAH} ${num(r.meter_akhir)}${pakai ? ` <span class="rw-pakai">${pakai} m&sup3;</span>` : ''}</td>
+                    <td class="rw-uang">${num(r.cash) > 0 ? rp(num(r.cash)) : '&mdash;'}</td>
+                    <td><span class="rw-chip ${lunas ? 'rw-chip-lunas' : 'rw-chip-belum'}">${lunas ? 'Sudah Bayar' : 'Belum Bayar'}</span></td>
+                </tr>`;
+            }).join('');
+            riwayatHtml = `
+                    <div class="nota-riwayat">
+                        <div class="nota-riwayat-judul">Rekap riwayat &mdash; ${daftarRiwayat.length} bulan tercatat</div>
+                        <div class="nota-riwayat-gulir"><table class="tabel-riwayat">
+                            <thead><tr><th>Bulan</th><th>Meteran</th><th>Uang disetor</th><th>Status</th></tr></thead>
+                            <tbody>${barisRiwayat}</tbody>
+                        </table></div>
+                        <div class="nota-baris nota-jumlah"><span>Jumlah uang yang sudah diterima dari pelanggan</span><b>${rp(totalSetor)}</b></div>
+                    </div>`;
+        }
         const kepala = `
             <div class="nota-atas">
                 <div class="nota-judul">BUKTI PEMBAYARAN AIR - BPSPAMS TIRTA MAKMUR</div>
@@ -1639,6 +1695,7 @@
                     <div class="nota-bayar" style="background:#f0fdf4; border-color:#bbf7d0; margin-top:10px;">
                         <span>Lebih bayar &mdash; jadi deposit bulan depan</span><b>${rp(lebihBayar)}</b>
                     </div>` : ''}
+                    ${riwayatHtml}
                     <div class="nota-petugas">
                         Petugas pemungut yang bertanggung jawab: <b>( ${NAMA_PETUGAS} )</b>
                     </div>
@@ -1678,6 +1735,7 @@
                     </div>
                     ${hasil.html}
                     <div class="nota-total"><span>TOTAL SEMUA (${hasil.totalM3} m&sup3;)</span><b>${rp(total)}</b></div>
+                    ${riwayatHtml}
                     <div class="nota-petugas">
                         Petugas pemungut yang bertanggung jawab: <b>( ${NAMA_PETUGAS} )</b>
                     </div>
