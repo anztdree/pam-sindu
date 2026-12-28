@@ -687,7 +687,32 @@
         #modalInput .nota-atas { padding: 8px 10px; }
         #modalInput .nota-judul { font-size: .82rem; }
         #modalInput .nota-sub { font-size: .64rem; }
-        #modalInput .nota-badan { padding: 10px 12px; }
+        /* v1.15: rincian di modal DILIPAT — tinggal SATU baris ringkas di
+           header; dibuka hanya kalau mau memeriksa. Modal kerja jadi muat
+           tanpa scroll: nama → meter → cash → status → tombol. */
+        .struk-rincian summary { display: flex; align-items: center; gap: 7px; }
+        .struk-rincian .sr-chevron { flex: 0 0 13px; width: 13px; height: 13px; color: #0284c7; transition: transform .18s ease; }
+        .struk-rincian[open] .sr-chevron { transform: rotate(180deg); }
+        .struk-rincian .sr-judul { flex: 0 0 auto; }
+        .struk-rincian .sr-ringkas { flex: 1 1 auto; min-width: 0; text-align: right; font-size: .72rem; font-weight: 700; color: #64748b; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        /* v1.15: nota di dalam modal dibersihkan & dirapatkan — stempel dan
+           baris "Petugas pemungut" (hiasan struk/website) tidak tampil di
+           modal kerja; banner & tabel lebih rapat. Angka & tabel sama persis. */
+        #modalInput .nota { border-width: 1.5px; border-radius: 9px; }
+        #modalInput .nota-badan { padding: 9px 11px; }
+        #modalInput .nota-stempel-baris { display: none; }
+        #modalInput .nota-petugas { display: none; }
+        #modalInput .nota-banner { padding: 7px 10px; margin-top: 0; margin-bottom: 7px; }
+        #modalInput .nota-banner .banner-utama { font-size: .7rem; }
+        #modalInput .nota-banner .banner-angka { font-size: 1.16rem; }
+        #modalInput .nota-banner .banner-sub { font-size: .66rem; }
+        #modalInput .tabel-rincian { font-size: .72rem; }
+        #modalInput .tabel-rincian th { padding: 3px 2px; white-space: normal; font-size: .58rem; letter-spacing: 0; }
+        #modalInput .tabel-rincian td { padding: 3px 3px; }
+        /* v1.15: meter awal & akhir berdampingan — hemat tinggi modal, rantai
+           meter terbaca sekali lirik (703 → 722) */
+        .dua-meter { display: flex; gap: 8px; }
+        .dua-meter .form-group { flex: 1 1 0; min-width: 0; }
     </style>
 </head>
 <body>
@@ -853,14 +878,16 @@
                     <input type="text" id="formNama" class="form-input" readonly>
                 </div>
 
-                <div class="form-group">
-                    <label>Meter Awal</label>
-                    <input type="number" id="mLalu" class="form-input" oninput="hitungTagihanModal()">
-                </div>
+                <div class="dua-meter">
+                    <div class="form-group">
+                        <label>Meter Awal</label>
+                        <input type="number" id="mLalu" class="form-input" oninput="hitungTagihanModal()">
+                    </div>
 
-                <div class="form-group">
-                    <label>Meter Akhir</label>
-                    <input type="number" id="mKini" class="form-input" oninput="hitungTagihanModal()" placeholder="Angka meteran baru">
+                    <div class="form-group">
+                        <label>Meter Akhir</label>
+                        <input type="number" id="mKini" class="form-input" oninput="hitungTagihanModal()" placeholder="Angka baru">
+                    </div>
                 </div>
 
                 <div class="form-group">
@@ -873,13 +900,18 @@
                          Utang bulan lalu / TOTAL BAYAR) DIHAPUS — di bawahnya
                          sudah ada rincian tabel yang memuat semua itu. -->
                     <div id="uiCashStatus"></div>
-                    <!-- v1.13: RINCIAN BARU (nota "BUKTI PEMBAYARAN AIR") hidup di
-                         dalam modal ini — menggantikan rincian alokasi & kartu
-                         tunggakan lawas. Angka ikut segar pada tiap ketikan
-                         karena dibangun dari nilai form yang sedang diedit. -->
-                    <div class="struk-rincian struk-rincian-terbuka">
-                        <div id="uiRincianAlokasi" style="padding:0 2px 8px;"></div>
-                    </div>
+                    <!-- v1.15: rincian DILIPAT (details, default tertutup) —
+                         modal kerja tanpa scroll. Satu baris ringkas di header
+                         (periode · m³ · total) dibangun dari nilai live form;
+                         dibuka kalau petugas mau memeriksa tabel lengkap. -->
+                    <details class="struk-rincian" id="lipatRincian">
+                        <summary aria-label="Buka/tutup rincian pembayaran">
+                            <svg class="sr-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                            <span class="sr-judul">Rincian</span>
+                            <span class="sr-ringkas" id="srRingkas"></span>
+                        </summary>
+                        <div id="uiRincianAlokasi" style="padding:2px 2px 8px;"></div>
+                    </details>
                 </div>
 
                 <div class="baris-tombol" id="barisTombolModal">
@@ -2162,7 +2194,7 @@
                 + '<td class="nt-ang">' + ang(total) + '</td><td></td></tr>';
         }
 
-        const html = '<div class="nota-tabel-box"><table class="nota-tabel">'
+        const html = '<div class="nota-tabel-box"><table class="tabel-rincian">'
             + '<colgroup><col style="width:15%"><col style="width:20%"><col style="width:12%"><col style="width:13%"><col style="width:17%"><col style="width:23%"></colgroup>'
             + '<thead><tr><th>Bulan</th><th>Meteran</th><th>Pakai</th><th>Beban</th><th>Total RP</th><th>Ket</th></tr></thead>'
             + '<tbody>' + baris + barisTotal + '</tbody>'
@@ -2257,6 +2289,31 @@ function bangunNotaHtml(item) {
         }
 
         return html;
+    }
+
+// v1.15: teks RINGKAS satu baris untuk header lipatan rincian di modal.
+    // Sumber & rumus angka SAMA PERSIS dengan bangunNotaHtml (tidak ada
+    // jalur hitung kedua) — cuma bentuknya jadi "periode · m³ · total".
+    function ringkasRincian(item) {
+        const info = hitungDetailNota(item);
+        const rp = n => 'Rp ' + Math.abs(n).toLocaleString('id-ID');
+        if (item.status === 'Sudah Bayar') {
+            const utangSisa = info.selisihAset < 0 ? Math.abs(info.selisihAset) : 0;
+            const utangTampak = utangSisa > info.beban; // aturan sama dengan nota
+            if (info.totalHarusBayar === 0 && info.sisaTagihanNet < 0) {
+                const sisaDeposit = -info.sisaTagihanNet + info.cash;
+                return item.periode + ' · lunas via deposit · sisa ' + rp(sisaDeposit);
+            }
+            return utangTampak
+                ? item.periode + ' · bayar ' + rp(info.cash) + ' · sisa utang ' + rp(utangSisa)
+                : item.periode + ' · lunas ' + rp(info.cash);
+        }
+        const rantai = [...rantaiTunggakanMundur(item), { b: item, i: info, dibawa: false }];
+        const tabel = renderTabelRincian(rantai, 'belum', false);
+        const rentang = rantai.length > 1
+            ? singkatRentang(rantai[0].b.periode, rantai[rantai.length - 1].b.periode)
+            : rantai[0].b.periode;
+        return rentang + ' · ' + tabel.totalM3 + ' m³ · total ' + rp(tabel.total);
     }
 
 // v1.13: modal nota terpisah tetap berfungsi (jalur lama), tapi tombol nota
@@ -2777,7 +2834,10 @@ function bangunNotaHtml(item) {
             notaSemuaBaris = []; notaDaftarPeriode = [];
         }
         hitungTagihanModal();
-        muatRiwayatModal(item); // kartu pesan tunggakan: telusuri bulan-bulan sebelumnya (baca saja)
+        // v1.15: lipatan rincian SELALU tertutup saat modal dibuka — kerja
+        // tanpa scroll; buka manual kalau mau memeriksa tabel.
+        const elLipat = document.getElementById('lipatRincian');
+        if (elLipat) elLipat.removeAttribute('open');
         document.getElementById('modalInput').style.display = 'block';
     }
 
@@ -3179,7 +3239,7 @@ function bangunNotaHtml(item) {
         // per bulan. Dibangun dari NILAI LIVE di form (meteran & cash yang
         // sedang diketik) supaya petugas melihat angkanya berubah langsung
         // sebelum menyimpan.
-        let notaHtml = '';
+        let notaHtml = '', teksRingkas = '';
         try {
             const itemNota = {
                 periode: getPeriodeText(),
@@ -3192,10 +3252,14 @@ function bangunNotaHtml(item) {
                 status: item.STATUS
             };
             notaHtml = bangunNotaHtml(itemNota);
+            teksRingkas = ringkasRincian(itemNota);
         } catch (eNota) {
             notaHtml = '<div class="kt-catatan">Rincian belum bisa dibangun: ' + (eNota && eNota.message ? eNota.message : eNota) + '</div>';
         }
         document.getElementById('uiRincianAlokasi').innerHTML = notaHtml;
+        // v1.15: satu baris ringkas di header lipatan (ikut segar tiap ketikan)
+        const elRingkas = document.getElementById('srRingkas');
+        if (elRingkas) elRingkas.textContent = teksRingkas;
     }
 
     async function simpanSudahBayar() {
