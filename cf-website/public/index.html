@@ -1743,6 +1743,10 @@ function bukaRincian(item) {
             const rentang = rantai.length > 1
                 ? singkatRentang(rantai[0].b.periode, rantai[rantai.length - 1].b.periode)
                 : rantai[0].b.periode;
+            // Uang titip yang pernah diterima di bulan-bulan rantai — ditampilkan
+            // di sub-banner supaya pelanggan melihat uangnya tidak menghilang.
+            const totalTitipRantai = rantai.reduce((t, e) => t + num(e.i.cash), 0);
+            const subTitip = totalTitipRantai > 0 ? ` &middot; uang titip yang sudah diterima: <b>${rp(totalTitipRantai)}</b>` : '';
 
             html = `
             <div class="nota">
