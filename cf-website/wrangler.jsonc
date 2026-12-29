@@ -1,0 +1,9 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "pam-sindu",
+  "main": "worker.js",
+  "compatibility_date": "2026-11-15",
+  "kv_namespaces": [
+    { "binding": "KV", "id": "f6cd315d5953440289c20d85d049b4cf" }
+  ]
+}

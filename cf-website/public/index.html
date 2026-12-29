@@ -1678,6 +1678,16 @@ function renderTabelRincian(rantai, jalur, pakaiCashBulanIni) {
 function bukaRincian(item) {
         const info = hitungDetailPelanggan(item);
         const rp = n => 'Rp ' + Math.abs(n).toLocaleString('id-ID');
+        const kepala = `
+            <div class="nota-atas">
+                <div class="nota-judul">BUKTI PEMBAYARAN AIR - BPSPAMS TIRTA MAKMUR</div>
+                <div class="nota-sub">${infoRT().judulFile}, SOMOPURO, JOGONALAN</div>
+            </div>`;
+        const identitas = `
+            <div class="nota-identitas">
+                <div><b>Periode</b> : ${item.periode}</div>
+                <div><b>Nama Pelanggan</b> : ${item.nama}</div>
+            </div>`;
         let html = '';
 
         if (item.status === 'Sudah Bayar') {
@@ -1713,8 +1723,10 @@ function bukaRincian(item) {
 
             html = `
             <div class="nota">
+                ${kepala}
                 <div class="nota-badan">
                     <div class="nota-stempel-baris"><span class="nota-stempel nota-stempel-lunas">LUNAS</span></div>
+                    ${identitas}
                     ${bannerHtml}
                     ${tabel.html}
                     ${utangTampak ? `
@@ -1746,8 +1758,10 @@ function bukaRincian(item) {
 
             html = `
             <div class="nota">
+                ${kepala}
                 <div class="nota-badan">
                     <div class="nota-stempel-baris"><span class="nota-stempel nota-stempel-belum">BELUM LUNAS</span></div>
+                    ${identitas}
                     <div class="nota-banner nota-banner-merah">
                         <div class="banner-utama"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V13"/><path d="M12 16.5h.01"/></svg>Total Harus Dibayar Sekarang</div>
                         <div class="banner-angka">${rp(total)}</div>
