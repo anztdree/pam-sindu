@@ -104,7 +104,7 @@
         .btn-export:disabled { opacity: .6; cursor: wait; }
         .btn-export .ik { width: 34px; height: 34px; flex: 0 0 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; }
         .btn-export .ik svg { width: 19px; height: 19px; display: block; }
-        .ik-biru { background: #dbeafe; color: #2563eb; }
+
         .ik-amber { background: #fef3c7; color: #b45309; }
         .btn-export .tx { display: flex; flex-direction: column; min-width: 0; }
         .btn-export .tx b { font-size: .8rem; font-weight: 800; line-height: 1.3; letter-spacing: .2px; }
@@ -937,18 +937,6 @@
                     <button class="btn-export" id="btnExportSql" onclick="exportDatabase('sql')">
                         <span class="ik ik-amber" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
                         <span class="tx"><b>Export Backup (.sql)</b></span>
-                    </button>
-                    <!-- v1.16: LAPORAN PDF kini ADA di APK (sebelumnya hanya di website).
-                         Port dari exportLaporanPDF website — pustaka jsPDF dibawa
-                         di dalam APK (tanpa internet), data dibaca langsung dari
-                         pam.db lokal per RT. Layout persis laporan website. -->
-                    <button class="btn-export" id="btnPdf08" onclick="exportLaporanPDF('rt08')">
-                        <span class="ik ik-biru" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></span>
-                        <span class="tx"><b>Laporan PDF — RT 08</b><small>gaya buku catatan, bulan yang sedang dilihat</small></span>
-                    </button>
-                    <button class="btn-export" id="btnPdf09" onclick="exportLaporanPDF('rt09')">
-                        <span class="ik ik-biru" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></span>
-                        <span class="tx"><b>Laporan PDF — RT 09</b><small>gaya buku catatan, bulan yang sedang dilihat</small></span>
                     </button>
                 </div>
                 <p class="catatan" style="margin-top:0;">File dibagikan lewat <b>menu Bagikan</b> Android — simpan ke Drive / WhatsApp / Email / folder HP untuk arsip aman.</p>
@@ -3089,7 +3077,7 @@ function bangunNotaHtml(item) {
        tidak pernah dirinci atau diberi label khusus — tanpa badge/banner.
        SEMUA total dihitung dari angka baris bulan berjalan sendiri (sumber
        kebenaran yang sama dengan struk); riwayat hanya untuk daftar bulan.
-       Kartu hanya tampil di modal — laporan PDF tidak menyentuhnya.
+       Kartu hanya tampil di modal.
        ============================================================ */
     let riwayatModal = null;      // baris bulan-bulan sebelumnya pelanggan di modal
     let kunciRiwayatModal = "";   // nama pelanggan yang riwayatnya sedang/telah dimuat
@@ -3653,277 +3641,6 @@ function bangunNotaHtml(item) {
             showToast(IK.x + " Export database gagal: " + pesanErrorDB(e), "gagal");
         } finally {
             if (btnSql) btnSql.disabled = false;
-        }
-    }
-
-    /* ============================================================
-       EXPORT LAPORAN PDF (v1.16 — PORT dari website "Export Laporan
-       PDF"). Sebelumnya fitur ini CUMA ADA di website; petugas di
-       lapangan tidak bisa mencetak laporan bulanan dari APK. Sekarang
-       pustaka jsPDF + AutoTable DIBAWA DI DALAM APK (file lokal,
-       TANPA internet — APK memang tanpa izin INTERNET), data dibaca
-       LANGSUNG dari pam.db lokal per RT, layout & aturan persis sama
-       dengan laporan website:
-       - tabel buku catatan: No, Nama, Meteran awal-akhir, Pakai, Iuran
-       - beban tidak dicantumkan; hanya bayar beban → iuran kosong
-       - meteran berjalan tapi belum bayar → blok kuning tanpa rupiah
-       - TOTAL IURAN AIR = jumlah iuran yang tampil (terbayar)
-       - tanda tangan + kaki halaman seperti website
-       ============================================================ */
-
-    // Bangun dokumen PDF laporan bulanan (port 1:1 dari buatDokumenLaporanPDF
-    // website; sumber data & identitas RT lewat parameter, bukan global).
-    function bangunPdfLaporan(ctx) {
-        const { jsPDF } = window.jspdf;
-        const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-        const W = 210, M = 10, LK = W - M * 2; // margin 10mm — napas lebih lega, konten 190mm
-
-        const barisData = ctx.baris;      // baris periode terpilih, urut rumah (field kecil: nama, meter_awal, ...)
-        const periode = ctx.periode;      // "Desember 2026"
-        const judulRT = ctx.judul;        // "Sinduharjo 08 / 04"
-
-        // jsPDF TIDAK menghitung charSpace utk align right/center — teks meluber
-        // melewati anchor. Helper: geser anchor sebesar kelebihan lebar.
-        const teks = (str, x, y, opt) => {
-            const cs = (opt && opt.charSpace) || 0;
-            let ox = x;
-            if (opt && opt.align === 'right') ox = x - cs * (str.length - 1);
-            else if (opt && opt.align === 'center') ox = x - (cs * (str.length - 1)) / 2;
-            doc.text(str, ox, y, opt);
-        };
-
-        // ===== KEPALA DOKUMEN (identik website) =====
-        doc.setDrawColor(30, 64, 175); doc.setLineWidth(0.65); doc.circle(15, 13.9, 6.4, 'S');
-        doc.setFillColor(96, 141, 234);
-        doc.triangle(15, 9.3, 12.1, 15.1, 17.9, 15.1, 'F');
-        doc.circle(15, 16.6, 3, 'F');
-
-        doc.setFont('helvetica', 'bold'); doc.setFontSize(14.5);
-        doc.setTextColor(23, 37, 84);
-        doc.text('BPSPAMS TIRTA MAKMUR', 24.3, 12.4, { charSpace: 0.55 });
-        doc.setFont('helvetica', 'normal'); doc.setFontSize(7.8);
-        doc.setTextColor(100, 116, 139);
-        doc.text('Penagihan Air • ' + (judulRT || '').toLowerCase() + ', Somopuro, Jogonalan', 24.4, 17.4, { charSpace: 0.15 });
-
-        doc.setFont('helvetica', 'normal'); doc.setFontSize(6.6);
-        doc.setTextColor(148, 163, 184);
-        teks('PERIODE', 200, 10.2, { align: 'right', charSpace: 1.6 });
-        doc.setFont('helvetica', 'bold'); doc.setFontSize(11.5);
-        doc.setTextColor(30, 64, 175);
-        doc.text(String(periode).toUpperCase(), 200, 16.2, { align: 'right' });
-
-        doc.setFillColor(30, 64, 175); doc.rect(M, 22, 30, 0.9, 'F');
-        doc.setDrawColor(203, 213, 225); doc.setLineWidth(0.3); doc.line(M + 33, 22.45, 200, 22.45);
-
-        doc.setFont('helvetica', 'bold'); doc.setFontSize(12);
-        doc.setTextColor(15, 23, 42);
-        doc.text('LAPORAN IURAN AIR', M, 29.2, { charSpace: 1.9 });
-        doc.setFont('helvetica', 'normal'); doc.setFontSize(7.9);
-        doc.setTextColor(100, 116, 139);
-        teks('Rekap bulanan iuran air pelanggan — disusun dari catatan petugas', 200, 29.2, { align: 'right', charSpace: 0.15 });
-
-        // ===== RINGKASAN =====
-        let totPakai = 0;
-        barisData.forEach(it => {
-            const i = hitungDetailNota(it);
-            totPakai += i.pemakaian;
-        });
-        const rp = n => "Rp " + n.toLocaleString('id-ID');
-
-        // ===== STRIP RINGKASAN =====
-        const yStrip = 36, tStrip = 20;
-        doc.setDrawColor(30, 64, 175); doc.setLineWidth(0.55); doc.setFillColor(255, 255, 255);
-        doc.roundedRect(M, yStrip, LK, tStrip, 1.8, 1.8, 'FD');
-        const stat = [
-            ['TOTAL PELANGGAN', String(barisData.length), [15, 23, 42]],
-            ['PEMAKAIAN AIR', totPakai.toLocaleString('id-ID') + ' m³', [30, 64, 175]]
-        ];
-        stat.forEach((s, k) => {
-            const cx = M + LK / 4 * (2 * k + 1);
-            doc.setFont('helvetica', 'normal'); doc.setFontSize(7.6);
-            doc.setTextColor(100, 116, 139);
-            teks(s[0], cx, yStrip + 7.2, { align: 'center', charSpace: 1.3 });
-            doc.setFont('helvetica', 'bold'); doc.setFontSize(16.5);
-            doc.setTextColor(s[2][0], s[2][1], s[2][2]);
-            doc.text(s[1], cx, yStrip + 15.2, { align: 'center' });
-            if (k < 1) {
-                doc.setDrawColor(148, 163, 184); doc.setLineWidth(0.35);
-                doc.line(M + LK / 2, yStrip + 4, M + LK / 2, yStrip + tStrip - 4);
-            }
-        });
-
-        // ===== TABEL GAYA BUKU =====
-        const teksNama = n => String(n == null ? '' : n).replace(/<\/?s\b[^>]*>/gi, '');
-        let totalIuran = 0;
-        const belumIdx = new Set();
-        const body = barisData.map((it, i) => {
-            const info = hitungDetailNota(it);
-            const tercatat = it.meter_akhir > 0 && it.meter_akhir >= it.meter_awal;
-            const sudah = it.status === 'Sudah Bayar';
-            const tampilIuran = sudah && info.biayaAir > 0;
-            if (tampilIuran) totalIuran += info.biayaAir;
-            if (!sudah && info.pemakaian > 0) belumIdx.add(i);
-            return [i + 1, teksNama(it.nama),
-                it.meter_awal,
-                tercatat ? it.meter_akhir : "",
-                tercatat ? info.pemakaian : "",
-                tampilIuran ? rp(info.biayaAir) : ""];
-        });
-        body.push([
-            { content: "TOTAL IURAN AIR", colSpan: 5, styles: { halign: "right", fontStyle: "bold", fillColor: [219, 234, 254], textColor: [30, 58, 138] } },
-            { content: rp(totalIuran), styles: { halign: "right", fontStyle: "bold", fillColor: [219, 234, 254], textColor: [30, 58, 138] } }
-        ]);
-
-        doc.autoTable({
-            startY: 61,
-            head: [
-                [
-                    { content: 'NO', rowSpan: 2 },
-                    { content: 'NAMA PELANGGAN', rowSpan: 2 },
-                    { content: 'ANGKA', colSpan: 3 },
-                    { content: 'IURAN (Rp)', rowSpan: 2 }
-                ],
-                ['METERAN AWAL', 'METERAN AKHIR', 'PEMAKAIAN AIR']
-            ],
-            body,
-            theme: 'grid',
-            styles: { font: "helvetica", fontSize: 8.3, cellPadding: 2.25, minCellHeight: 7.2, textColor: [51, 65, 85], lineColor: [113, 130, 156], lineWidth: 0.25 },
-            headStyles: { fillColor: [30, 64, 175], textColor: [255, 255, 255], fontStyle: "bold", halign: "center", fontSize: 7.5, cellPadding: 2.1, lineColor: [255, 255, 255], lineWidth: 0.3 },
-            columnStyles: {
-                0: { cellWidth: 11, halign: "center", textColor: [148, 163, 184], fontSize: 7.6 },
-                1: { cellWidth: 62, textColor: [15, 23, 42] },
-                2: { cellWidth: 29, halign: "center" },
-                3: { cellWidth: 29, halign: "center" },
-                4: { cellWidth: 27, halign: "center" },
-                5: { cellWidth: 32, halign: "right", textColor: [23, 37, 84] }
-            },
-            didParseCell: data => {
-                if (data.section === 'body' && data.row.index < barisData.length && belumIdx.has(data.row.index)) {
-                    data.cell.styles.fillColor = [254, 240, 138];
-                }
-            },
-            margin: { left: M, right: M, top: 13, bottom: 15 }
-        });
-
-        // ===== TANDA TANGAN =====
-        const yTtd = doc.lastAutoTable.finalY + 10;
-        if (yTtd + 28 <= 284) {
-            const tglCetak = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
-            doc.setFont('helvetica', 'normal'); doc.setFontSize(8.6); doc.setTextColor(71, 85, 105);
-            doc.text('Somopuro, ' + tglCetak, 165, yTtd, { align: 'center' });
-            const y1 = yTtd + 6.5;
-            doc.setTextColor(51, 65, 85);
-            doc.text('Dibuat oleh,', 45, y1, { align: 'center' });
-            doc.text('Mengetahui,', 165, y1, { align: 'center' });
-            doc.setDrawColor(51, 65, 85); doc.setLineWidth(0.22);
-            const y2 = y1 + 17;
-            doc.line(25, y2, 65, y2);
-            doc.line(145, y2, 185, y2);
-            doc.setFontSize(7.8); doc.setTextColor(100, 116, 139);
-            doc.text('Petugas PAM', 45, y2 + 4.2, { align: 'center' });
-            doc.text('Pengurus', 165, y2 + 4.2, { align: 'center' });
-        }
-
-        // ===== KAKI HALAMAN =====
-        const jmlHal = doc.getNumberOfPages();
-        for (let p = 1; p <= jmlHal; p++) {
-            doc.setPage(p);
-            if (p > 1) { doc.setFillColor(30, 64, 175); doc.rect(0, 0, W, 2.4, 'F'); }
-            doc.setDrawColor(203, 213, 225); doc.setLineWidth(0.3); doc.line(M, 285.5, 200, 285.5);
-            doc.setFont('helvetica', 'normal'); doc.setFontSize(6.9); doc.setTextColor(148, 163, 184);
-            doc.text('BPSPAMS TIRTA MAKMUR • Dicetak: ' + new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }), M, 290, { charSpace: 0.2 });
-            doc.text('Halaman ' + p + ' dari ' + jmlHal, 200, 290, { align: 'right' });
-        }
-        return doc;
-    }
-
-    async function exportLaporanPDF(rtId) {
-        // rtId = 'rt08' / 'rt09'. Data RT target dibaca LANGSUNG dari pam.db
-        // lokal (bukan dari layar aktif) — petugas bisa mencetak RT 09 walau
-        // sedang membuka RT 08. Periode yang dicetak = bulan yang SEDANG
-        // DILIHAT di aplikasi (bila RT target tidak punya datanya, fallback
-        // ke periode terbaru RT itu + pemberitahuan).
-        const rt = DAFTAR_RT.find(r => r.id === rtId) || infoRT();
-        const nomorRT = rt.id.replace('rt', '');
-        const btn = document.getElementById(rtId === 'rt09' ? 'btnPdf09' : 'btnPdf08');
-        const info = document.getElementById('infoExport');
-        if (btn) btn.disabled = true;
-        try {
-            if (typeof window.jspdf === 'undefined' || !window.jspdf.jsPDF) {
-                showToast(IK.x + " Pustaka PDF tidak termuat — pasang ulang APK", "gagal");
-                return;
-            }
-            if (!_dbLokal) await bukaDatabaseLokal();
-
-            // 1) Baca SEMUA baris RT target dari pam.db lokal
-            const semua = await dbBacaTabel(rt.tabel,
-                "id,periode,nama,meter_awal,meter_akhir,cash,biaya_beban,saldo_lalu,status", null, 5000, "id");
-            if (!semua.length) {
-                showToast(IK.x + " RT " + nomorRT + " belum ada data — tidak ada yang bisa dicetak", "gagal");
-                return;
-            }
-
-            // 2) Daftar periode kronologis (kunci tahun*12+bulan — sama dgn website)
-            const periodeUnik = [...new Set(semua.map(r => String(r.periode == null ? '' : r.periode)
-                .replace(/\u00A0/g, ' ').trim()).filter(Boolean))]
-                .sort((a, b) => kunciPeriodeTeks(a).kunci - kunciPeriodeTeks(b).kunci);
-
-            // 3) Periode = bulan yang sedang dilihat; fallback periode terbaru RT itu
-            const dilihat = getPeriodeText();
-            let periode = periodeUnik.includes(dilihat) ? dilihat : periodeUnik[periodeUnik.length - 1];
-            if (!periodeUnik.includes(dilihat)) {
-                showToast("RT " + nomorRT + " tidak punya data " + dilihat + " — mencetak " + periode, "info");
-            }
-
-            // 4) Urutan rumah = kemunculan PERTAMA tiap nama mengikuti urutan
-            //    kronologis periode (persis hitungUrutanReferensi di website)
-            const beridx = semua.map((r, i) => ({ r, i }));
-            beridx.sort((a, b) => {
-                const ka = kunciPeriodeTeks(a.r.periode).kunci, kb = kunciPeriodeTeks(b.r.periode).kunci;
-                if (ka !== kb) return ka - kb;
-                return a.i - b.i;
-            });
-            const urut = [], lihat = new Set();
-            beridx.forEach(({ r }) => {
-                const n = String(r.nama);
-                if (!lihat.has(n)) { lihat.add(n); urut.push(n); }
-            });
-            const posisi = new Map();
-            urut.forEach((n, i) => posisi.set(n, i));
-            const posAkhir = urut.length;
-
-            // 5) Baris periode terpilih — urut rumah
-            const barisPilih = semua.filter(r => String(r.periode == null ? '' : r.periode)
-                .replace(/\u00A0/g, ' ').trim() === periode);
-            if (!barisPilih.length) {
-                showToast(IK.x + " Tidak ada baris " + periode + " di RT " + nomorRT, "gagal");
-                return;
-            }
-            barisPilih.sort((a, b) =>
-                (posisi.has(String(a.nama)) ? posisi.get(String(a.nama)) : posAkhir) -
-                (posisi.has(String(b.nama)) ? posisi.get(String(b.nama)) : posAkhir));
-
-            // 6) Bangun PDF + kirim (Share di APK / unduh di laptop)
-            const doc = bangunPdfLaporan({ baris: barisPilih, periode, judul: rt.judul });
-            const namaHasil = "Laporan-RT" + nomorRT + "-" + periode.replace(/\s+/g, "-") + ".pdf";
-            const blob = new Blob([doc.output('arraybuffer')], { type: 'application/pdf' });
-            const cara = await kirimFileBackup(blob, namaHasil);
-
-            showToast(IK.check + " " + namaHasil + " (" + barisPilih.length + " pelanggan)");
-            if (info) {
-                const d = new Date();
-                const waktu = d.getDate() + "/" + (d.getMonth() + 1) + " " +
-                    ("0" + d.getHours()).slice(-2) + "." + ("0" + d.getMinutes()).slice(-2);
-                const ketCara = cara === "share" ? " · dibagikan lewat menu Bagikan"
-                    : cara === "eksternal" ? " · tersimpan di folder aplikasi (Android/data/id.bpspams.pamsindu/files)"
-                    : " · terunduh ke folder Download";
-                info.innerHTML = IK.check + " " + namaHasil + " · " + waktu + " · " +
-                    barisPilih.length + " pelanggan" + ketCara;
-            }
-        } catch (e) {
-            showToast(IK.x + " Laporan PDF gagal: " + (e && e.message ? e.message : e), "gagal");
-        } finally {
-            if (btn) btn.disabled = false;
         }
     }
 
@@ -4545,11 +4262,6 @@ function bangunNotaHtml(item) {
         }
     })();
 </script>
-
-<!-- v1.16: pustaka PDF LOKAL (di dalam APK — tanpa internet). jsPDF 2.5.1 +
-     AutoTable 3.8.2, versi sama persis dengan yang dipakai website. -->
-<script src="jspdf.umd.min.js"></script>
-<script src="jspdf.plugin.autotable.min.js"></script>
 
 </body>
 </html>
