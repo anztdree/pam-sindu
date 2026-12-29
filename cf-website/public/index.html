@@ -546,7 +546,7 @@
         button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--biru-terang); outline-offset: 2px; }
         @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
-        /* ===== TABEL LIMIT PAKET GRATIS CLOUDFLARE (bagian halaman, paling bawah) ===== */
+        /* ===== STATUS SERVER (bagian halaman, paling bawah) ===== */
         .kartu-limit { margin-top: 14px; background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px; }
         .kartu-limit h3 { margin: 0 0 10px; font-size: .92rem; font-weight: 800; color: var(--teks); }
         .limit-lista { margin: 0 0 12px; display: flex; flex-direction: column; gap: 11px; }
@@ -761,9 +761,9 @@
         
     </footer>
 
-    <!-- PROGRESS 5 LIMIT PAKET GRATIS CLOUDFLARE — bagian paling bawah halaman -->
-    <section class="kartu-limit" id="kartuLimit" aria-label="Progress 5 limit paket gratis Cloudflare">
-        <h3>Progress Limit Paket Gratis Cloudflare</h3>
+    <!-- STATUS SERVER — bagian paling bawah halaman -->
+    <section class="kartu-limit" id="kartuLimit" aria-label="Status Server">
+        <h3>Status Server</h3>
         <div class="limit-lista" id="limitLista"><!-- 5 baris progress digenerate JS --></div>
     </section>
 </div>
@@ -2220,9 +2220,9 @@ function tutupModal() { document.getElementById('modalRincian').style.display = 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 
-<!-- ISI PROGRESS 5 LIMIT PAKET GRATIS (angka REAL dari Cloudflare, tanpa tombol) -->
+<!-- ISI STATUS SERVER (angka REAL dari Cloudflare, tanpa tombol) -->
 <script>
-    /* ---------- PROGRESS 5 LIMIT PAKET GRATIS CLOUDFLARE ----------
+    /* ---------- STATUS SERVER ----------
        Semua angka diambil worker LANGSUNG dari GraphQL Analytics Cloudflare
        (pakai API key pemilik, server-side): request + CPU P50, KV baca/tulis,
        storage KV — bukan hitungan sendiri. Fallback meter per metrik bila
